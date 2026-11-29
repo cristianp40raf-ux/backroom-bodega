@@ -959,3 +959,12 @@ QA (capturas 1600×900): cámaras APROBADO CON NOTAS; bandejas con bajada APROBA
 - Brillo del piso pulido: 53 manchas aditivas bajo los tubos (reflejo falso), sin luces nuevas.
 - Error encontrado: expresión JS dentro de un string GLSL deja el piso negro (corregido).
 - Carpeta "texturas" (ATS) revisada: nada mejor que lo CC0 para este pasillo.
+
+## v94 (2026-11-29) — integración al simulador + etapas 3, 4, 6, 7, 8
+- Piso granítico, panel de cámara limpio y cielo de hormigón (de la prueba) pasan a index.html.
+- Reflejo de tubos (reemplaza el brillo fijo de la prueba, que no seguía la dirección del tubo): por cuadro, imagen espejo de cada tubo bajo el piso proyectada desde la cámara; Fresnel Schlick F0 0,04; ancho por rugosidad × recorrido; alargado hacia el observador. 49 tubos (tubos_v94.json). Error encontrado: el cuadro se dibujaba de espaldas (normal hacia abajo) y quedaba invisible → orientación corregida y DoubleSide; margen limitado a 1,6 m.
+- Luz horneada física del piso (blender/luz/hornear_luz_piso.py): fuente lineal lambertiana, 1 800 lm por tubo (SUPUESTO), E = Σ I0·cos²θ/r² con sombras por BVH. Pasillo de cámaras: la fuente visible está a 3,06 m (placa bajo el tubo de 4,4 m). Resultado: 31–97 lx (mediana 56). ao_piso_v94.webp = AO v93 × luz relativa (piso 0,70).
+- Etapa 3 niebla y horizonte: el exterior se funde con el color de la noche entre el 72 % y el 97 % de la caja de las calles (mezcla en el shader; sirve en primera persona y desde arriba).
+- Etapa 4 pantalla de carga: sigue hasta sala, edificio, equipamiento, calles y luces (tope 120 s).
+- Etapa 7 modo Marco: botón "Marco" (Esc sale); bordes difuminados por CSS, paneles ocultos. SUPUESTO sobre el diseño exacto.
+- Etapa 8: evaluación en docs/EVALUACION_WEBGPU_APP.md (no migrar a WebGPU; PWA si se quiere app).

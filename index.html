@@ -350,7 +350,12 @@ function onScene(gltf){
   applyLightmap(root);
   initSim();
   import('cannon-es').then(m=>{CANNON=m;}).catch(e=>{CANNON=null;console.warn('física no disponible',e&&e.message);});
-  $('#load').remove();
+  /* v94: la pantalla de carga sigue hasta que llegan sala, edificio, equipamiento, calles y luces (antes se iba con la bodega base y lo demás aparecía de golpe); tope 120 s */
+  { const el=$('#load'),tx=el.firstElementChild.firstChild,lp=$('#lp'),t0=performance.now();
+    const P=[['la sala',()=>window.__sala&&__sala.ok],['el edificio',()=>window.__techo&&(__techo.ok||__techo.err)],['el equipamiento',()=>window.__trasKit&&(__trasKit.ok||__trasKit.err)],['las calles',()=>window.__calles&&(__calles.ok||__calles.err)],['las luces',()=>window.__noche&&(__noche.ok||__noche.err)]];
+    const iv=setInterval(()=>{const ok=P.map(p=>{try{return!!p[1]();}catch(e){return false;}}),n=ok.filter(Boolean).length,f=P[ok.indexOf(false)];
+      lp.style.width=(35+65*n/P.length)+'%';tx.textContent=f?'Cargando '+f[0]+'…':'Listo';
+      if(n===P.length||performance.now()-t0>120000){clearInterval(iv);el.style.transition='opacity .5s';el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>el.remove(),600);}},250); }
 }
 async function cargar(){
   try{
@@ -998,8 +1003,15 @@ body.maq #c{cursor:grab}body.maq #c:active{cursor:grabbing}
 `;document.head.appendChild(st);
   const app=$('#app');const vig=document.createElement('div');vig.id='vig';app.insertBefore(vig,app.children[1]);
   const row=document.createElement('div');row.className='glass row';row.id='fxRow';row.setAttribute('aria-label','Estética');
-  row.innerHTML=`<button id="bMaq" aria-pressed="false" title="Vista desde arriba, sin techo, como una maqueta">Vista maqueta</button><button id="bGfx" title="Básico: lo mínimo · Bueno: sombras de contacto, polvo y bruma">Gráficos: Bueno</button><button id="bSnd" aria-pressed="true">Sonido</button><button id="bBench" title="Mide en tu PC cuánto cuesta cada efecto">Probar rendimiento</button>`;
+  row.innerHTML=`<button id="bMaq" aria-pressed="false" title="Vista desde arriba, sin techo, como una maqueta">Vista maqueta</button><button id="bGfx" title="Básico: lo mínimo · Bueno: sombras de contacto, polvo y bruma">Gráficos: Bueno</button><button id="bSnd" aria-pressed="true">Sonido</button><button id="bBench" title="Mide en tu PC cuánto cuesta cada efecto">Probar rendimiento</button><button id="bMarco" aria-pressed="false" title="Marco: la escena al centro con los bordes difuminados y el resto de la interfaz oculta (Esc para salir)">Marco</button>`;
   $('.hud.tr').appendChild(row);
+  /* v94: modo Marco — escena centrada con bordes difuminados; oculta los paneles salvo esta fila. Solo CSS (desenfoque de fondo en el borde), sin pasada extra de render */
+  { const ms=document.createElement('style');ms.textContent=`#marcoV{position:absolute;inset:0;pointer-events:none;z-index:3;display:none;-webkit-backdrop-filter:blur(7px) brightness(.72);backdrop-filter:blur(7px) brightness(.72);-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,transparent 70%,#000 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,transparent 70%,#000 100%)}
+body.marco #marcoV{display:block}body.marco #app>*:not(canvas):not(#tb):not(#marcoV){visibility:hidden!important}`;document.head.appendChild(ms);
+    const mv=document.createElement('div');mv.id='marcoV';app.appendChild(mv);
+    const tg=on=>{document.body.classList.toggle('marco',on);$('#bMarco').setAttribute('aria-pressed',on);};
+    row.querySelector('#bMarco').addEventListener('click',()=>tg(!document.body.classList.contains('marco')));window.__marco=tg;document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mMarco');if(b){tg(!document.body.classList.contains('marco'));b.setAttribute('aria-pressed',document.body.classList.contains('marco'));}});
+    addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('marco'))tg(false);}); }
   const tag=document.createElement('div');tag.id='tkTag';tag.hidden=true;app.appendChild(tag);
   const mh=document.createElement('div');mh.id='maqHelp';mh.className='glass';mh.hidden=true;
   mh.innerHTML='<b>Arrastra</b> para moverte · <b>rueda</b> o pellizco para acercar · <b>Q</b>/<b>E</b> o clic derecho para girar · <b>doble clic</b> para bajar ahí';if(matchMedia('(pointer:coarse)').matches)mh.innerHTML='<b>Arrastra</b> para moverte · <b>pellizca</b> para acercar · <b>doble toque</b> para bajar ahí';app.appendChild(mh);
@@ -1860,7 +1872,7 @@ body.hud-off .ui,body.hud-off .pn,body.hud-off #mvBar,body.hud-off #undo,body.hu
     <span class="tsep"></span><span id="tbSim"></span>
     <button class="ub" id="tbPan" aria-pressed="false" title="Simulación, indicadores y opciones (P)"><span class="dot"></span><span class="lbl">Mostrar paneles</span></button>
     <div style="position:relative"><button class="ub" id="tbMore" aria-expanded="false" aria-label="Más opciones" title="Más opciones">${ico('dots')}</button>
-      <div id="more" class="g2" hidden><button class="ub" data-m="full">${ico('full')}Pantalla completa<kbd>F</kbd></button><button class="ub" data-m="off">${ico('hide')}Ocultar interfaz<kbd>H</kbd></button><button class="ub" data-m="keys">${ico('keyb')}Atajos de teclado<kbd>?</kbd></button></div></div>
+      <div id="more" class="g2" hidden><button class="ub" data-m="full">${ico('full')}Pantalla completa<kbd>F</kbd></button><button class="ub" data-m="off">${ico('hide')}Ocultar interfaz<kbd>H</kbd></button><button class="ub" id="mMarco" aria-pressed="false">${ico('full')}Modo marco<kbd>Esc</kbd></button><button class="ub" data-m="keys">${ico('keyb')}Atajos de teclado<kbd>?</kbd></button></div></div>
   </header>`);
   const tbSim=$('#tbSim');tbSim.replaceWith($('.sim .seg'));$('#tb .seg').insertAdjacentElement('beforebegin',$('#clk'));
   // paneles
@@ -5512,24 +5524,61 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
 /* ---- v71 · texturas PBR 1K (CC0: ambientCG / Poly Haven) en piso de bodega/trastienda y muros + iluminación 21:00 con interior encendido.
    No toca vehículos (veh/*.json, cerca(), vigVeh) ni la lógica. Para volver atrás: borrar este bloque. ---- */
 (() => {
+  /* v94: panel de cámara sin las manchas ovaladas */
+  { const iv = setInterval(() => { if (!(window.__trasKit && __trasKit.ok && window.__P94 && __P94.panel)) return; clearInterval(iv); let n = 0; const vis = new Set();
+      __scene.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m || vis.has(m) || !/^tras_(panel|techo)_camara/.test(m.name || '') || !m.map) continue; vis.add(m); m.map.image = __P94.panel; m.map.needsUpdate = true; n++; } });
+      __trasKit.p94panel = n; }, 1000); }
+  /* v94: reflejo de los tubos en el piso pulido. Cálculo físico por cuadro, sin luces nuevas:
+     el reflejo de un tubo en un piso plano es su imagen espejo bajo el piso; se proyecta desde la cámara sobre y=0,
+     así sigue la dirección y el largo reales de cada tubo. Brillo = Fresnel (Schlick, F0 0,04 piedra pulida) × luminancia relativa del tubo;
+     ancho = rugosidad × distancia recorrida (se alarga hacia el observador en ángulos rasantes). Tubos: tubos_v94.json (centro, eje, largo). */
+  { fetch('tubos_v94.json?v=94').then(r => r.json()).then(TB => { const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !window.__scene) return; clearInterval(iv);
+      const n = TB.length, A = new Float32Array(n * 3), B = new Float32Array(n * 3);
+      TB.forEach(([x, y, z, ax, ln], i) => { const h = ln / 2; A.set(ax === 'x' ? [x - h, y, z] : [x, y, z - h], i * 3); B.set(ax === 'x' ? [x + h, y, z] : [x, y, z + h], i * 3); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+      g.setAttribute('aA', new T.InstancedBufferAttribute(A, 3)); g.setAttribute('aB', new T.InstancedBufferAttribute(B, 3));
+      const mat = new T.ShaderMaterial({ uniforms: { uI: { value: 3.5 }, uR: { value: .011 } }, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+        vertexShader: `attribute vec3 aA; attribute vec3 aB; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec2 vH;
+          vec3 pr(vec3 P){ vec3 C = cameraPosition; vec3 M = vec3(P.x, -P.y, P.z); return C + (M - C) * (C.y / (C.y + P.y)); }
+          float ww(vec3 F, float h){ vec3 C = cameraPosition; float c = clamp(C.y / length(C - F), .12, 1.); return (.03 + uR * h / c) / c; }
+          void main(){ vec3 C = cameraPosition; vec3 Fa = pr(aA), Fb = pr(aB); vFa = Fa; vFb = Fb; vH = vec2(aA.y, aB.y);
+            float m = min(3. * max(ww(Fa, aA.y), ww(Fb, aB.y)), 1.6); vec3 u = Fb - Fa; u.y = 0.; float L = length(u); u = L > 1e-4 ? u / L : vec3(1., 0., 0.); vec3 v = vec3(u.z, 0., -u.x);
+            vec3 P = (Fa + Fb) * .5 + u * position.x * (L * .5 + m) + v * position.y * m; P.y = .017; vP = P;
+            gl_Position = C.y > .05 ? projectionMatrix * viewMatrix * vec4(P, 1.) : vec4(2., 2., 2., 1.); }`,
+        fragmentShader: `uniform float uI; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec2 vH;
+          void main(){ vec3 C = cameraPosition; vec3 ab = vFb - vFa; ab.y = 0.; float t = clamp(dot((vP - vFa).xz, ab.xz) / max(dot(ab.xz, ab.xz), 1e-6), 0., 1.);
+            vec3 Q = vFa + ab * t; float h = mix(vH.x, vH.y, t); vec2 d = vP.xz - Q.xz; vec2 vd = normalize(Q.xz - C.xz + 1e-5);
+            float dv = dot(d, vd), ds = dot(d, vec2(-vd.y, vd.x)); float c = clamp(C.y / length(C - Q), .12, 1.);
+            float ws = .03 + uR * h / c, wv = ws / c, F = .04 + .96 * pow(1. - c, 5.);
+            float I = uI * F * min(1., .05 / ws) * exp(-.5 * (ds * ds / (ws * ws) + dv * dv / (wv * wv)));
+            I = min(I, .55); if (I < .002) discard; gl_FragColor = vec4(vec3(1., .99, .97) * I, 1.); }` });
+      const me = new T.InstancedMesh(g, mat, n); me.name = 'v94_reflejo_tubos'; me.frustumCulled = false; me.renderOrder = 3; me.raycast = () => {}; __scene.add(me);
+      window.__v94 = Object.assign(window.__v94 || {}, { tubos: n, reflejo: mat }); }, 500); }).catch(e => { window.__v94 = Object.assign(window.__v94 || {}, { reflejoErr: String(e) }); }); }
+  /* v94: cielo de la trastienda — la losa usaba la textura de adoquín de vereda; pasa a hormigón liso gris claro (ambientCG Concrete034, CC0) */
+  { const ic = { c: new Image(), n: new Image() }; ic.c.src = 'cielo_c34_c.webp?v=94'; ic.n.src = 'cielo_c34_n.webp?v=94';
+    const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !(window.__techo && __techo.ok) || !ic.c.complete || !ic.n.complete || !ic.c.naturalWidth) return; clearInterval(iv); let n = 0; const vis = new Set();
+      __scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || vis.has(m) || !/^(hormigon_losa|losa_inferior_2nivel)$/.test(m.name || '') || !m.map) continue; vis.add(m);
+        for (const [k, im, srgb] of [['map', ic.c, 1], ['normalMap', ic.n, 0]]) { const old = m[k], t = new T.Texture(im); t.wrapS = t.wrapT = T.RepeatWrapping; if (old) { t.repeat.copy(old.repeat); t.offset.copy(old.offset); t.channel = old.channel; t.flipY = old.flipY; } else t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; if (k === 'map' && old && m.emissiveMap === old) m.emissiveMap = t; m[k] = t; }
+        m.needsUpdate = true; n++; } }); __trasKit.p94cielo = n; __trasKit.p94cieloDbg = [...vis].map(m => [m.name, !!m.emissiveMap, m.emissive && m.emissive.getHexString(), !!m.lightMap, !!m.aoMap, m.color.getHexString(), !!m.onBeforeCompile]); }, 1000); }
+  window.__P94=window.__P94||(()=>{const o={n:0};for(const [k,f] of [['piso_c','piso_c_t39.webp'],['piso_n','piso_n_t39.webp'],['piso_r','piso_r_t39.webp'],['panel','panel_limpio.webp']]){const im=new Image();im.onload=()=>{o[k]=im;o.n++};im.onerror=()=>{o.n++;o.err=1};im.src=f+'?v=94';}return o;})();   /* v94: baldosa granitica ambientCG Tiles039 (CC0) calibrada a la foto */
   const N71 = window.__noche = { ok: false, err: null, luces: [], postes: 0 };
-  const espera = setInterval(() => { if (window.__sala && (__sala.ok || __sala.err) && window.__salaTex) { clearInterval(espera); try { arma(); N71.ok = true; } catch (e) { N71.err = String(e && e.message || e); console.warn('v71', e); } } }, 400);
+  const espera = setInterval(() => { if (window.__sala && (__sala.ok || __sala.err) && window.__salaTex && window.__P94.n >= 4) { clearInterval(espera); try { arma(); N71.ok = true; } catch (e) { N71.err = String(e && e.message || e); console.warn('v71', e); } } }, 400);
   const mats = o => (Array.isArray(o.material) ? o.material : [o.material]).filter(Boolean);
   const todas = m => [m, m.userData && m.userData.matRT, m.userData && m.userData.matLM, m.userData && m.userData.orig].filter(Boolean);
   function arma() {
     const S = window.__salaTex, AN = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const T = (k, color, rep = 1, ch = 0) => { const im = S.IMG[k]; if (!im) return null; const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = AN; t.channel = ch; if (color) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+    const T = (k, color, rep = 1, ch = 0) => { const im = (window.__P94 && __P94[k]) || S.IMG[k]; if (!im) return null; const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = AN; t.channel = ch; if (color) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
     let sc = __sala.ext; while (sc.parent) sc = sc.parent;
     const extRoot = sc.getObjectByName('calles_ext'), vehRoot = sc.getObjectByName('vehiculos_ext');
     const bajo = (o, r) => { for (let p = o; p; p = p.parent) if (p === r) return true; return false; };
 
     /* 1 · piso de bodega, trastienda y recepción: baldosa granítica real (2×2 baldosas de 45 cm por textura; UV del modelo = 1 por metro) */
-    const pc = T('piso_c', true, 1 / .9), pn = T('piso_n', false, 1 / .9), pr = T('piso_r', false, 1 / .9);
+    const pc = T('piso_c', true, (__P94.piso_c ? 1 / 3.6 : 1 / .9)), pn = T('piso_n', false, (__P94.piso_c ? 1 / 3.6 : 1 / .9)), pr = T('piso_r', false, (__P94.piso_c ? 1 / 3.6 : 1 / .9));
     const hechos = new Set();
     if (pc) sc.traverse(o => { if (!o.isMesh) return; for (const m0 of mats(o)) for (const m of todas(m0)) {
       if (hechos.has(m) || !/^piso_baldosa/.test(m.name || '')) continue; hechos.add(m);
       const old = m.map; m.map = pc; if (m.emissiveMap && m.emissiveMap === old) m.emissiveMap = pc;
-      m.normalMap = pn; m.normalScale.set(.7, .7); m.roughnessMap = pr; m.roughness = 1; m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, .6); const pobc = m.onBeforeCompile, pkey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (pkey ? pkey() : '') + '|r55'; m.onBeforeCompile = (sh, rr) => { if (pobc) pobc.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, .55);'); }; m.metalnessMap = null; m.metalness = 0; m.needsUpdate = true; } });
+      m.normalMap = pn; { const ns = (window.__P94 && __P94.piso_n) ? .22 : .7; m.normalScale.set(ns, ns); } m.roughnessMap = pr; m.roughness = 1; m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, .6); const pobc = m.onBeforeCompile, pkey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (pkey ? pkey() : '') + '|r55'; m.onBeforeCompile = (sh, rr) => { if (pobc) pobc.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, ' + ((window.__P94 && __P94.piso_r) ? '.4' : '.55') + ');'); }; m.metalnessMap = null; m.metalness = 0; m.needsUpdate = true; } });
 
     /* 2 · muros interiores: relieve real de yeso pintado (normal + rugosidad) en un canal UV propio (uv2, proyección por caras en el mundo),
           así no se tocan los colores ni las franjas/zócalos de cada muro */
@@ -5592,6 +5641,20 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
         const charco = new THREE.InstancedMesh(gH, new THREE.MeshBasicMaterial({ color: '#FFB866', map: halo, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }), L.length); charco.name = 'fx_charco_luz';
         L.forEach(([x, y, z], i) => { bulbo.setMatrixAt(i, M4.compose(V.set(x, y - .15, z), Q.identity(), E3.set(1, 1, 1))); charco.setMatrixAt(i, M4.compose(V.set(x, -.03, z), Q.identity(), E3.set(13, 1, 13))); });
         extRoot.add(bulbo, charco); N71.postes = L.length; } }
+      /* v94 · etapa 3 «niebla y horizonte»: donde termina el barrio modelado todo se funde con el color de la noche (como el borde de mapa en los juegos).
+         Se mide en el mundo, no por distancia a la cámara, así funciona igual en primera persona y en «Desde arriba». Forma de rectángulo redondeado
+         ajustada a la caja de las calles: 0 % hasta el 72 % del semiancho, 100 % al 97 %. Solo una mezcla en el shader de los materiales del exterior. */
+      if (extRoot) { const bb = new THREE.Box3().setFromObject(extRoot), c = bb.getCenter(new THREE.Vector3()), h = bb.getSize(new THREE.Vector3()).multiplyScalar(.5);
+        const U = { uBordeC: { value: new THREE.Vector2(c.x, c.z) }, uBordeH: { value: new THREE.Vector2(Math.max(h.x, 1), Math.max(h.z, 1)) }, uBordeCol: { value: new THREE.Color('#0C1118') } };
+        N71.borde = { c: [+c.x.toFixed(1), +c.z.toFixed(1)], h: [+h.x.toFixed(1), +h.z.toFixed(1)], mats: 0 }; const vist = new Set();
+        const fundir = m => { if (!m || vist.has(m) || m.isShaderMaterial) return; vist.add(m); const prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
+          m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+            sh.vertexShader = 'varying vec3 vWp94;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n vWp94 = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\n vWp94 = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif');
+            sh.fragmentShader = 'varying vec3 vWp94; uniform vec2 uBordeC; uniform vec2 uBordeH; uniform vec3 uBordeCol;\n' + sh.fragmentShader.replace(/}\s*$/, ' { vec2 q = abs(vWp94.xz - uBordeC) / uBordeH; float d = length(max(q - .55, 0.)) / .45 + min(max(q.x, q.y), .55) / .55 - 1.; gl_FragColor.rgb = mix(gl_FragColor.rgb, uBordeCol, smoothstep(.38, .93, d)); }\n}'); };
+          m.customProgramCacheKey = () => (pk ? pk.call(m) : '') + '|borde94'; m.needsUpdate = true; N71.borde.mats++; };
+        extRoot.traverse(o => { if ((o.isMesh || o.isInstancedMesh) && !/cielo_patio/.test(o.name)) for (const m of mats(o)) fundir(m); });
+        const ter2 = sc.getObjectByName('fx_terreno'); if (ter2) for (const m of mats(ter2)) fundir(m);
+        setInterval(() => { U.uBordeCol.value.copy(scene.background && scene.background.isColor ? scene.background : NOCHE).convertLinearToSRGB(); }, 300); }   /* la mezcla va al final del shader, ya en sRGB */
       N71.exterior = !!extRoot; };
     const espC = setInterval(() => { if (window.__calles && (__calles.ok || __calles.err)) { clearInterval(espC); try { exterior(); } catch (e) { N71.errExt = String(e && e.message || e); } } }, 500);
 
@@ -5851,7 +5914,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
        geometría real exportada del sim (kit + edificio + trastienda + sala; sin personas ni vehículos). Una malla a 3 mm del piso que multiplica
        su color: sombra suave junto a muros, racks, pallets y equipos. 1 llamada de dibujo. Fuente: Proyect 3D\ao_horneado. ===== */
     (async () => { try {
-      const [d, tx] = await Promise.all([fetch('ao_piso.json?v=93').then(r => r.json()), new THREE.TextureLoader().loadAsync('ao_piso.webp?v=93')]);
+      const [d, tx] = await Promise.all([fetch('ao_piso.json?v=93').then(r => r.json()), new THREE.TextureLoader().loadAsync('ao_piso_v94.webp?v=94')]);
       tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2)); g.setIndex(d.idx); g.computeBoundingSphere();
       const m = new THREE.MeshBasicMaterial({ map: tx, blending: THREE.MultiplyBlending, transparent: true, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
