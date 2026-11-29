@@ -951,3 +951,11 @@ QA (capturas 1600×900): cámaras APROBADO CON NOTAS; bandejas con bajada APROBA
 - Pallets, cargas, carros, jaulas, tarimas, grúas, operador y personas fuera del cálculo (Cristian confirmó que pallets y carros se mueven). SUPUESTO: kit `mont_*`/`br_*` (montantes y vigas de rack) y `pl_*` son fijos.
 - Capturas 1600 px: pasillo trastienda, merma, bodega, sala, desde arriba → sin escalones ni manchas nuevas.
 - Respaldo: index_v92 en outputs/v90.
+
+## v94 PRUEBA (2026-11-29) — pasillo de cámaras de la trastienda, página aparte `prueba_pasillo.html` (index.html sin cambios)
+- Piso: baldosa granítica ambientCG Tiles039 (CC0), 2K, 8×8 baldosas de 45 cm por textura (repeat 1/3,6), sin musgo, tinte casi neutro, media 128±13 en gris (calibrada contra la foto); rugosidad mínima .4 (antes .55), normal .22.
+- Paneles de cámara: textura sin las 5 manchas ovaladas.
+- Cielo: las losas hormigon_losa y losa_inferior_2nivel usaban la textura de adoquín de vereda (café); pasan a hormigón liso gris claro ambientCG Concrete034 (CC0).
+- Brillo del piso pulido: 53 manchas aditivas bajo los tubos (reflejo falso), sin luces nuevas.
+- Error encontrado: expresión JS dentro de un string GLSL deja el piso negro (corregido).
+- Carpeta "texturas" (ATS) revisada: nada mejor que lo CC0 para este pasillo.
