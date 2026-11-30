@@ -53,10 +53,10 @@ input[type=search]{font-family:var(--f-mono);font-size:13px;color:var(--ink);bac
 #map{display:block;border-radius:10px;cursor:pointer}
 #joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);z-index:3;touch-action:none}
 #joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(240,138,46,.8)}
-#load{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
-#load div{width:min(320px,70vw);text-align:center;font-family:var(--f-mono);color:var(--muted)}
-#load .bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:10px;overflow:hidden}
-#load .bar i{display:block;height:100%;width:0;background:var(--accent)}
+#load,#carga95{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
+#load div,#carga95 div{width:min(320px,70vw);text-align:center;font-family:var(--f-mono);color:var(--muted)}
+#load .bar,#carga95 .bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:10px;overflow:hidden}
+#load .bar i,#carga95 .bar i{display:block;height:100%;width:0;background:var(--accent)}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:8px 14px;font-size:13px;z-index:4}
 
 .tl{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -351,7 +351,10 @@ function onScene(gltf){
   initSim();
   import('cannon-es').then(m=>{CANNON=m;}).catch(e=>{CANNON=null;console.warn('física no disponible',e&&e.message);});
   /* v94: la pantalla de carga sigue hasta que llegan sala, edificio, equipamiento, calles y luces (antes se iba con la bodega base y lo demás aparecía de golpe); tope 120 s */
-  { const el=$('#load'),tx=el.firstElementChild.firstChild,lp=$('#lp'),t0=performance.now();
+  /* v95: corrección — la sala, el edificio y el kit empiezan a cargar cuando desaparece #load; en v94 la pantalla lo retenía y todo esperaba el tope de 120 s (de ahí los 4 min).
+     Ahora #load se quita como antes y la pantalla de carga es una copia aparte (#carga95) que no bloquea nada. */
+  { const old=$('#load'),el=old.cloneNode(true);el.id='carga95';el.querySelector('#lp')&&(el.querySelector('#lp').id='lp95');old.parentNode.insertBefore(el,old);old.remove();
+    const tx=el.firstElementChild.firstChild,lp=el.querySelector('#lp95')||document.createElement('i'),t0=performance.now();
     const P=[['la sala',()=>window.__sala&&__sala.ok],['el edificio',()=>window.__techo&&(__techo.ok||__techo.err)],['el equipamiento',()=>window.__trasKit&&(__trasKit.ok||__trasKit.err)],['las calles',()=>window.__calles&&(__calles.ok||__calles.err)],['las luces',()=>window.__noche&&(__noche.ok||__noche.err)]];
     const iv=setInterval(()=>{const ok=P.map(p=>{try{return!!p[1]();}catch(e){return false;}}),n=ok.filter(Boolean).length,f=P[ok.indexOf(false)];
       lp.style.width=(35+65*n/P.length)+'%';tx.textContent=f?'Cargando '+f[0]+'…':'Listo';
@@ -5528,32 +5531,46 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
   { const iv = setInterval(() => { if (!(window.__trasKit && __trasKit.ok && window.__P94 && __P94.panel)) return; clearInterval(iv); let n = 0; const vis = new Set();
       __scene.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m || vis.has(m) || !/^tras_(panel|techo)_camara/.test(m.name || '') || !m.map) continue; vis.add(m); m.map.image = __P94.panel; m.map.needsUpdate = true; n++; } });
       __trasKit.p94panel = n; }, 1000); }
-  /* v94: reflejo de los tubos en el piso pulido. Cálculo físico por cuadro, sin luces nuevas:
-     el reflejo de un tubo en un piso plano es su imagen espejo bajo el piso; se proyecta desde la cámara sobre y=0,
-     así sigue la dirección y el largo reales de cada tubo. Brillo = Fresnel (Schlick, F0 0,04 piedra pulida) × luminancia relativa del tubo;
-     ancho = rugosidad × distancia recorrida (se alarga hacia el observador en ángulos rasantes). Tubos: tubos_v94.json (centro, eje, largo). */
-  { fetch('tubos_v94.json?v=94').then(r => r.json()).then(TB => { const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !window.__scene) return; clearInterval(iv);
-      const n = TB.length, A = new Float32Array(n * 3), B = new Float32Array(n * 3);
-      TB.forEach(([x, y, z, ax, ln], i) => { const h = ln / 2; A.set(ax === 'x' ? [x - h, y, z] : [x, y, z - h], i * 3); B.set(ax === 'x' ? [x + h, y, z] : [x, y, z + h], i * 3); });
+  /* v95: reflejo de los tubos en el piso pulido + tubos apagados/titilando. Cálculo físico por cuadro, sin luces nuevas:
+     el reflejo de un tubo en un piso plano es su imagen espejo bajo el piso, proyectada desde la cámara sobre y=0 (sigue la dirección y el largo reales).
+     Brillo = Fresnel (Schlick, F0 0,04 piedra pulida) × intensidad del tubo (aK por zona) × nitidez; se apaga suave a menos de 4 m de la cámara.
+     Forma: ancho lateral = rugosidad × altura (no crece con el ángulo); largo hacia el observador = ancho / cos (estela vertical, como en la foto real).
+     tubos_v95.json: [x, y, z, eje, largo, aK, estado] — estado 0 normal, 1 apagado, 2 titilando. aK: recepción 1, bodega 0,9, trastienda 0,55, tramo merma–recepción 0,42. */
+  { fetch('tubos_v95.json?v=95').then(r => r.json()).then(TB => { const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !window.__scene) return; clearInterval(iv);
+      const n = TB.length, A = new Float32Array(n * 3), B = new Float32Array(n * 3), K = new Float32Array(n);
+      TB.forEach(([x, y, z, ax, ln, k, e], i) => { const h = ln / 2; A.set(ax === 'x' ? [x - h, y, z] : [x, y, z - h], i * 3); B.set(ax === 'x' ? [x + h, y, z] : [x, y, z + h], i * 3); K[i] = e === 1 ? 0 : k; });
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-      g.setAttribute('aA', new T.InstancedBufferAttribute(A, 3)); g.setAttribute('aB', new T.InstancedBufferAttribute(B, 3));
-      const mat = new T.ShaderMaterial({ uniforms: { uI: { value: 3.5 }, uR: { value: .011 } }, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-        vertexShader: `attribute vec3 aA; attribute vec3 aB; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec2 vH;
+      g.setAttribute('aA', new T.InstancedBufferAttribute(A, 3)); g.setAttribute('aB', new T.InstancedBufferAttribute(B, 3)); const aK = new T.InstancedBufferAttribute(K, 1); aK.setUsage(T.DynamicDrawUsage); g.setAttribute('aK', aK);
+      const mat = new T.ShaderMaterial({ uniforms: { uI: { value: 3.5 }, uR: { value: .02 } }, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+        vertexShader: `attribute vec3 aA; attribute vec3 aB; attribute float aK; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec3 vH;
           vec3 pr(vec3 P){ vec3 C = cameraPosition; vec3 M = vec3(P.x, -P.y, P.z); return C + (M - C) * (C.y / (C.y + P.y)); }
-          float ww(vec3 F, float h){ vec3 C = cameraPosition; float c = clamp(C.y / length(C - F), .12, 1.); return (.03 + uR * h / c) / c; }
-          void main(){ vec3 C = cameraPosition; vec3 Fa = pr(aA), Fb = pr(aB); vFa = Fa; vFb = Fb; vH = vec2(aA.y, aB.y);
-            float m = min(3. * max(ww(Fa, aA.y), ww(Fb, aB.y)), 1.6); vec3 u = Fb - Fa; u.y = 0.; float L = length(u); u = L > 1e-4 ? u / L : vec3(1., 0., 0.); vec3 v = vec3(u.z, 0., -u.x);
+          float wl(vec3 F, float h){ vec3 C = cameraPosition; float c = clamp(C.y / length(C - F), .12, 1.); return (.02 + uR * h) / c; }
+          void main(){ vec3 C = cameraPosition; vec3 Fa = pr(aA), Fb = pr(aB); vFa = Fa; vFb = Fb; vH = vec3(aA.y, aB.y, aK);
+            float m = min(3. * max(wl(Fa, aA.y), wl(Fb, aB.y)), 1.6); vec3 u = Fb - Fa; u.y = 0.; float L = length(u); u = L > 1e-4 ? u / L : vec3(1., 0., 0.); vec3 v = vec3(u.z, 0., -u.x);
             vec3 P = (Fa + Fb) * .5 + u * position.x * (L * .5 + m) + v * position.y * m; P.y = .017; vP = P;
-            gl_Position = C.y > .05 ? projectionMatrix * viewMatrix * vec4(P, 1.) : vec4(2., 2., 2., 1.); }`,
-        fragmentShader: `uniform float uI; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec2 vH;
+            gl_Position = (C.y > .05 && aK > .001) ? projectionMatrix * viewMatrix * vec4(P, 1.) : vec4(2., 2., 2., 1.); }`,
+        fragmentShader: `uniform float uI; uniform float uR; varying vec3 vP; varying vec3 vFa; varying vec3 vFb; varying vec3 vH;
           void main(){ vec3 C = cameraPosition; vec3 ab = vFb - vFa; ab.y = 0.; float t = clamp(dot((vP - vFa).xz, ab.xz) / max(dot(ab.xz, ab.xz), 1e-6), 0., 1.);
             vec3 Q = vFa + ab * t; float h = mix(vH.x, vH.y, t); vec2 d = vP.xz - Q.xz; vec2 vd = normalize(Q.xz - C.xz + 1e-5);
             float dv = dot(d, vd), ds = dot(d, vec2(-vd.y, vd.x)); float c = clamp(C.y / length(C - Q), .12, 1.);
-            float ws = .03 + uR * h / c, wv = ws / c, F = .04 + .96 * pow(1. - c, 5.);
-            float I = uI * F * min(1., .05 / ws) * exp(-.5 * (ds * ds / (ws * ws) + dv * dv / (wv * wv)));
-            I = min(I, .55); if (I < .002) discard; gl_FragColor = vec4(vec3(1., .99, .97) * I, 1.); }` });
-      const me = new T.InstancedMesh(g, mat, n); me.name = 'v94_reflejo_tubos'; me.frustumCulled = false; me.renderOrder = 3; me.raycast = () => {}; __scene.add(me);
-      window.__v94 = Object.assign(window.__v94 || {}, { tubos: n, reflejo: mat }); }, 500); }).catch(e => { window.__v94 = Object.assign(window.__v94 || {}, { reflejoErr: String(e) }); }); }
+            float ws = .02 + uR * h, wv = ws / c, F = .04 + .96 * pow(1. - c, 5.);
+            float cerca = smoothstep(1.5, 4.5, length(Q.xz - C.xz));
+            float I = uI * vH.z * cerca * F * min(1., .05 / ws) * exp(-.5 * (ds * ds / (ws * ws) + dv * dv / (wv * wv)));
+            I = min(I, .45); if (I < .002) discard; gl_FragColor = vec4(vec3(1., .99, .97) * I, 1.); }` });
+      const me = new T.InstancedMesh(g, mat, n); me.name = 'v95_reflejo_tubos'; me.frustumCulled = false; me.renderOrder = 3; me.raycast = () => {}; __scene.add(me);
+      /* tubos apagados / titilando: una tapa con el color del difusor apagado sobre el tubo (vale para tubos de cualquier malla); la que titila alterna en ráfagas */
+      const mApag = new T.MeshStandardMaterial({ color: '#8d9196', roughness: .55, metalness: 0 }), mTit = mApag.clone(); mTit.transparent = true; mTit.opacity = 0; mTit.depthWrite = false;
+      const tit = [];
+      TB.forEach(([x, y, z, ax, ln, k, e], i) => { if (!e) return; const geo = new T.BoxGeometry(ax === 'x' ? ln + .01 : .135, .065, ax === 'x' ? .135 : ln + .01);
+        const mm = e === 1 ? mApag : mTit.clone(); const o = new T.Mesh(geo, mm); o.position.set(x, y, z); o.name = e === 1 ? 'v95_tubo_apagado' : 'v95_tubo_titila'; o.raycast = () => {}; o.matrixAutoUpdate = false; o.updateMatrix(); __scene.add(o);
+        if (e === 2) tit.push({ i, k, m: mm, sig: 2 + Math.random() * 5, fin: 0, on: true }); });
+      if (tit.length) { const loop = now => { const s = now / 1000; let cambio = false;
+          for (const f of tit) { if (s > f.sig && !f.fin) { f.fin = s + .25 + Math.random() * 1.1; }
+            if (f.fin) { if (s > f.fin) { f.fin = 0; f.sig = s + 3 + Math.random() * 8; f.on = true; } else f.on = Math.random() > .45; } else f.on = true;
+            const kv = f.on ? f.k : 0; if (K[f.i] !== kv) { K[f.i] = kv; cambio = true; } const op = f.on ? 0 : .97; if (f.m.opacity !== op) f.m.opacity = op; }
+          if (cambio) aK.needsUpdate = true; requestAnimationFrame(loop); };
+        requestAnimationFrame(loop); }
+      window.__v94 = Object.assign(window.__v94 || {}, { tubos: n, reflejo: mat, tit: tit.length }); }, 500); }).catch(e => { window.__v94 = Object.assign(window.__v94 || {}, { reflejoErr: String(e) }); }); }
   /* v94: cielo de la trastienda — la losa usaba la textura de adoquín de vereda; pasa a hormigón liso gris claro (ambientCG Concrete034, CC0) */
   { const ic = { c: new Image(), n: new Image() }; ic.c.src = 'cielo_c34_c.webp?v=94'; ic.n.src = 'cielo_c34_n.webp?v=94';
     const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !(window.__techo && __techo.ok) || !ic.c.complete || !ic.n.complete || !ic.c.naturalWidth) return; clearInterval(iv); let n = 0; const vis = new Set();
@@ -5914,7 +5931,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
        geometría real exportada del sim (kit + edificio + trastienda + sala; sin personas ni vehículos). Una malla a 3 mm del piso que multiplica
        su color: sombra suave junto a muros, racks, pallets y equipos. 1 llamada de dibujo. Fuente: Proyect 3D\ao_horneado. ===== */
     (async () => { try {
-      const [d, tx] = await Promise.all([fetch('ao_piso.json?v=93').then(r => r.json()), new THREE.TextureLoader().loadAsync('ao_piso_v94.webp?v=94')]);
+      const [d, tx] = await Promise.all([fetch('ao_piso.json?v=93').then(r => r.json()), new THREE.TextureLoader().loadAsync('ao_piso_v95.webp?v=95')]);
       tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2)); g.setIndex(d.idx); g.computeBoundingSphere();
       const m = new THREE.MeshBasicMaterial({ map: tx, blending: THREE.MultiplyBlending, transparent: true, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

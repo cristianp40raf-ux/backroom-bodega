@@ -1,6 +1,6 @@
 # Pendientes del proyecto (recordatorio)
 
-Actualizado: 2026-11-29 · Última versión publicada: v94
+Actualizado: 2026-11-29 · Última versión publicada: v95
 
 ## Reglas vigentes
 - Modelo en Blender; no bajar calidad de texturas (excepción: personas).
@@ -12,7 +12,7 @@ Actualizado: 2026-11-29 · Última versión publicada: v94
 - No subir fotos del local al repo público sin permiso.
 
 ## Etapas que faltan
-- [~] 6. Luz horneada: piso de la trastienda con luz física de los 49 tubos (v94). Falta: muros, y bodega/sala (sus tubos aún no están identificados como lista)
+- [~] 6. Luz horneada: piso de la trastienda con luz física de los 49 tubos (v94). Bodega agregada en v95. Falta: muros y sala
 - [x] 3. Niebla y horizonte (v94: el exterior se funde con la noche en el borde)
 - [x] 4. Pantalla de carga hasta que lleguen sala, edificio, kit, calles y luces (v94)
 - [~] 7. Modo "Marco" (v94, botón Marco) — confirmar si el diseño es el que imaginaba Cristian
@@ -24,7 +24,7 @@ Actualizado: 2026-11-29 · Última versión publicada: v94
 - [ ] Confirmar si la rampa de riel junto al reciclador es real
 - [ ] Ocultar el contenido de la sala cuando se está en la bodega
 - [ ] Medir FPS en el PC de Cristian (botón «Probar rendimiento» del simulador)
-- [ ] Confirmar modelo de tubo (watts, largo) para los lúmenes reales (hoy SUPUESTO 1 800 lm)
+- [x] Lúmenes: Cristian no tiene el dato → valores estándar (1,2 m 1 800 lm; 1,5 m 2 400 lm)
 - [ ] Muro de la sala visto desde la trastienda: real blanco con parches de yeso; en el sim es gris
 - [ ] Planchas de aluminio en la base de los paneles de cámara
 - [ ] Confirmar que kit mont_*, br_*, pl_* son fijos (SUPUESTO)
@@ -33,3 +33,4 @@ Actualizado: 2026-11-29 · Última versión publicada: v94
 ## Hecho
 - v94 (index.html) piso granítico CC0, panel limpio, cielo de hormigón, reflejo físico de tubos, luz horneada del piso (trastienda), borde del barrio, pantalla de carga, modo Marco
 - v88 nitidez · v89–v91 optimización modo normal y carga binaria · v90 Cine eliminado · v92–v93 sombra de contacto del piso
+- [ ] ¿Existe en la realidad un tubo atravesado en la esquina donde el pasillo norte cruza el de cámaras? (su reflejo es la franja horizontal)

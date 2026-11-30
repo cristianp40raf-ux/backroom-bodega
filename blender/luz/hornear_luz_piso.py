@@ -1,6 +1,6 @@
 # v94 · Luz directa horneada del piso desde los tubos LED (se ejecuta en Blender por el MCP, tramos de <80 s).
 # Física (fuente lambertiana hacia abajo, integrada a lo largo del tubo con N=6 muestras):
-#   I0 = Φ/(N·π) por muestra (Φ = 1 800 lm por tubo 1,2 m — SUPUESTO, T8 LED 18 W típico)
+#   I0 = Φ/(N·π) por muestra (Φ estándar SUPUESTO: 1,2 m 1 800 lm · 1,3 m 1 950 lm · 1,5 m 2 400 lm; v95 pasa Φ por tubo)
 #   E(P) = Σ I0·cos²θ / r²  (= I0·cos⁴θ / h² ; θ medido desde la vertical)  si la recta P→muestra no choca con geometría.
 #   Radio de búsqueda 9 m (cos⁴ a 9 m es <2 %). Rejilla 520×440 (20 cm) sobre x −62..42, Blender y −85..3.
 #   Oclusores = edif_geo.glb sin caras del piso y sin la bandeja de malla del kit (z 2,9–3,0, es de alambre abierto).

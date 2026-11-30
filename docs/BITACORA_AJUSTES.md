@@ -968,3 +968,11 @@ QA (capturas 1600×900): cámaras APROBADO CON NOTAS; bandejas con bajada APROBA
 - Etapa 4 pantalla de carga: sigue hasta sala, edificio, equipamiento, calles y luces (tope 120 s).
 - Etapa 7 modo Marco: botón "Marco" (Esc sale); bordes difuminados por CSS, paneles ocultos. SUPUESTO sobre el diseño exacto.
 - Etapa 8: evaluación en docs/EVALUACION_WEBGPU_APP.md (no migrar a WebGPU; PWA si se quiere app).
+
+## v95 (2026-11-30) — correcciones tras revisión de Cristian
+- Carga de 4 min: la sala, el edificio y el kit esperan a que desaparezca #load; la pantalla de v94 lo retenía y todo esperaba el tope de 120 s. Ahora #load se quita como antes y la pantalla es una copia aparte (#carga95). Medido en la prueba sin GPU: v93 todo listo a 53 s, v94 a 152 s.
+- Reflejo por zona (aK): recepción 1,0 · bodega 1,3 (tubos a 6,5 m) · trastienda 0,55 · tramo merma–recepción 0,42 (tubos a 3,06 m, más nítidos). Se apaga suave a menos de 4 m de la cámara; tope 0,45.
+- Forma: el ancho lateral ya no crece con el ángulo (antes salían manchas anchas "horizontales"); queda una estela vertical como en la foto real.
+- Tubos de bodega agregados (posición real en el simulador: filas z 2,19 · 4,35 · 9,27 y fondo x 36,6) → el pasillo B tiene reflejo.
+- Realismo: 1 tubo apagado y 1 titilando en trastienda (z 45,2 pasillo de cámaras; x −33,5 pasillo norte) y en bodega (x 19,95 z 4,35; x 28,95 z 9,27).
+- Luz horneada del piso recalculada con bodega (lúmenes estándar SUPUESTO: 1,2 m 1 800 lm · 1,3 m 1 950 lm · 1,5 m 2 400 lm); cada zona se compara consigo misma (σ 6 m). ao_piso_v95.webp.
