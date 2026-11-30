@@ -10,3 +10,13 @@ Resumen aplicado al proyecto (Blender por script + Three.js, GPU integrada, base
 6. Errores "look IA": luz pareja, detalle uniforme, todo a la misma distancia, repetición, desgaste sin lógica, color sin calibrar, escala inconsistente.
 
 Fuentes: Unreal lightmapping docs; Unity lightmap UV y "believable visuals"; three.js forum (lightmap uv1, colorspace, tone mapping, SSAO, ground fog); three.js LightProbeGrid; pmndrs/postprocessing; Unity blog atmospheric environments; 80.lv (lighting tweaks, environment production, modular hangar); ianlondon modular kit; artwod environment mistakes.
+
+## Reflejos del piso (investigación 2026-11-30)
+- Mejor opción para este proyecto: sondas de reflexión por zona (cubemap con corrección de caja, "box-projected"), horneadas una vez al cargar, desenfocadas por rugosidad con PMREM. Cada zona refleja solo lo que ve su sonda: no atraviesa muros ni salas; racks tapan tubos. Costo por cuadro: una lectura de textura extra en el piso.
+- Caja de la zona: X/Z hasta muros o caras de racks; Y hasta la altura de los tubos (no del techo). El punto de captura y todo el piso de la zona deben quedar dentro de la caja.
+- Tubos HDR durante la captura (×6–10): la cámara cúbica solo ve geometría; sin esto el reflejo sale gris.
+- Fresnel: el camino env de three (DFGApprox) ya considera la rugosidad (rasante: F≈0,25 con rugosidad 0,4). No usar Schlick puro a mano (llega a 1 y quema).
+- Descartados: reflexión planar (re-render de la escena, −30/−50 % FPS SUPUESTO), SSR (los tubos quedan fuera de pantalla y el reflejo desaparece; ruido).
+- Física: la mancha difusa bajo el tubo no se mueve (horneada); el reflejo especular sí se desliza al caminar, porque es la imagen del tubo vista en el piso. En terrazo semimate es una estela borrosa estirada hacia el observador.
+- Terrazo: metalness 0, F0 0,04, rugosidad 0,35–0,5 (0,3 en la franja de tránsito pulida, 0,6–0,7 en bordes sucios). Sin clearcoat.
+Fuentes: gist 0beqz box-projected env; drei useBoxProjectedEnv; foro three.js "parallax correction from environment maps" y "environment gets through walls"; Sébastien Lagarde, "Image-based lighting approaches and parallax-corrected cubemap".

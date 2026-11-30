@@ -976,3 +976,18 @@ QA (capturas 1600×900): cámaras APROBADO CON NOTAS; bandejas con bajada APROBA
 - Tubos de bodega agregados (posición real en el simulador: filas z 2,19 · 4,35 · 9,27 y fondo x 36,6) → el pasillo B tiene reflejo.
 - Realismo: 1 tubo apagado y 1 titilando en trastienda (z 45,2 pasillo de cámaras; x −33,5 pasillo norte) y en bodega (x 19,95 z 4,35; x 28,95 z 9,27).
 - Luz horneada del piso recalculada con bodega (lúmenes estándar SUPUESTO: 1,2 m 1 800 lm · 1,3 m 1 950 lm · 1,5 m 2 400 lm); cada zona se compara consigo misma (σ 6 m). ao_piso_v95.webp.
+
+## v96 (2026-11-30) — auditoría de reflejos (colección de errores de Cristian)
+Causas encontradas en v94–v95 (reflejo dibujado a mano, un cuadro por tubo):
+- No tenía oclusión: se dibujaba sobre cualquier piso → atravesaba muros, salía en el piso de la bodega desde la trastienda y al revés.
+- Todos los tubos visibles en línea recta desde la cámara se sumaban en el mismo pasillo → "se mezclan en uno solo" y aparecían reflejos de otras filas.
+- Fresnel puro (Schlick) llega a 1 en ángulo rasante → lejos se veía muy fuerte.
+- Forma gaussiana dura, sin desenfoque real; el lóbulo de tubos atravesados daba la franja horizontal.
+Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cubemap con corrección de caja), técnica estándar de juegos:
+- 6 zonas: pasillo norte, pasillo de cámaras, recepción, vestíbulo, bodega pasillo A y B. Cada una fotografía en 360° su propia zona al entrar a primera persona; el piso refleja solo eso (no atraviesa muros; los racks tapan tubos).
+- Caja por zona hasta la altura de sus tubos; desenfoque por rugosidad (PMREM); Fresnel de three.js consciente de la rugosidad.
+- Tubos ×14 solo durante la foto (un tubo real es mucho más brillante que la pantalla).
+- Intensidad por zona: norte 1 · cámaras 0,9 · recepción y vestíbulo 1,3 · bodega 1,8. Rugosidad mínima del piso .24 (el desenfoque lo da la sonda).
+- Reemplaza también el entorno genérico RoomEnvironment en el piso (reflejaba paneles de luz que no existen).
+- Física: el reflejo especular sí se desplaza al caminar (es la imagen del tubo); lo que no se mueve es la mancha difusa bajo el tubo, que está horneada.
+- Tubos sobre la fila de pilares (pasillo 1 bodega): existen desde v93 en el modelo base (verificado en captura v93 vs v95); en v95 solo se agregó la tapa de 1 tubo apagado y 1 titilando.

@@ -5557,7 +5557,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
             float cerca = smoothstep(1.5, 4.5, length(Q.xz - C.xz));
             float I = uI * vH.z * cerca * F * min(1., .05 / ws) * exp(-.5 * (ds * ds / (ws * ws) + dv * dv / (wv * wv)));
             I = min(I, .45); if (I < .002) discard; gl_FragColor = vec4(vec3(1., .99, .97) * I, 1.); }` });
-      const me = new T.InstancedMesh(g, mat, n); me.name = 'v95_reflejo_tubos'; me.frustumCulled = false; me.renderOrder = 3; me.raycast = () => {}; __scene.add(me);
+      const me = new T.InstancedMesh(g, mat, n); me.name = 'v95_reflejo_tubos'; me.frustumCulled = false; me.renderOrder = 3; me.raycast = () => {};   /* v96: ya no se agrega a la escena (lo reemplazan las sondas por zona) */
       /* tubos apagados / titilando: una tapa con el color del difusor apagado sobre el tubo (vale para tubos de cualquier malla); la que titila alterna en ráfagas */
       const mApag = new T.MeshStandardMaterial({ color: '#8d9196', roughness: .55, metalness: 0 }), mTit = mApag.clone(); mTit.transparent = true; mTit.opacity = 0; mTit.depthWrite = false;
       const tit = [];
@@ -5571,6 +5571,64 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
           if (cambio) aK.needsUpdate = true; requestAnimationFrame(loop); };
         requestAnimationFrame(loop); }
       window.__v94 = Object.assign(window.__v94 || {}, { tubos: n, reflejo: mat, tit: tit.length }); }, 500); }).catch(e => { window.__v94 = Object.assign(window.__v94 || {}, { reflejoErr: String(e) }); }); }
+  /* v96 · reflejos del piso con sondas de reflexión por zona (técnica de juegos: cubemap con corrección de caja / "box-projected").
+     Reemplaza el reflejo dibujado a mano de v94–v95 (atravesaba muros y salas, mezclaba tubos de otros pasillos) y el entorno genérico
+     RoomEnvironment en los pisos (paneles de luz que no existen). Cada zona toma UNA foto 360° de la escena real desde su centro
+     (una sola vez, al entrar a primera persona); el piso de esa zona refleja lo que de verdad hay ahí: tubos, muros, racks.
+     La rugosidad del piso difumina el reflejo; Fresnel físico de three.js. Costo por cuadro: una lectura de textura extra en el piso. */
+  { const ZN = [   /* nombre, caja xz [x0,x1,z0,z1], centro de la foto [x,z]. Medidas: plano de la trastienda y pasillos medidos en el simulador (SUPUESTO ±20 cm) */
+      ['pasillo norte', [-59.07, -4.4, .3, 4.7], [-30, 3.8], 4.4, 1],
+      ['pasillo cámaras', [-59.07, -55.85, 4.7, 72.4], [-57.4, 38], 3.06, .9],
+      ['recepción', [-74.65, -58.2, 72.4, 82.6], [-66, 77], 5, 1.3],
+      ['vestíbulo', [-5.84, -.25, 1.73, 12.03], [-3, 7], 6.47, 1.3],
+      ['bodega pasillo A', [-.25, 39.77, 3.7, 5.3], [20, 4.5], 6.47, 1.8],
+      ['bodega pasillo B', [-.25, 39.77, 8.7, 10.1], [20, 9.4], 6.47, 1.8]];   /* 5º: intensidad por zona (bodega más alta: tubos a 6,5 m reflejan más tenue) */   /* 4º valor: altura de los tubos de la zona = techo de la caja (así el reflejo cae donde corresponde) */
+    const S96 = window.__v96 = { listo: false, err: null, zonas: [] };
+    const iv = setInterval(() => { try {
+      const T = window.__sala && __sala.T, r = window.__fx && __fx.FX; if (!T || !window.__scene || !(window.__trasKit && __trasKit.l89) || !(window.__techo && __techo.ok) || document.getElementById('carga95') || !r || r.view === 'maq') return;
+      clearInterval(iv);
+      setTimeout(() => capturar(T), 1200);
+    } catch (e) { S96.err = String(e); clearInterval(iv); } }, 500);
+    function capturar(T) { try {
+      const pm = new T.PMREMGenerator(renderer), rc = new T.Raycaster(), oc = [];
+      /* durante la foto: se ocultan el piso y sus capas (no se reflejan a sí mismos) y los tubos brillan ×14 (en la realidad un tubo es mucho más brillante que la pantalla; sin esto el reflejo sale gris) */
+      const tb = [];
+      __scene.traverse(o => { if (!o.isMesh) return; const ms = [].concat(o.material);
+        if (o.visible && (/^(v9[45]_reflejo|ao92_piso)/.test(o.name) || ms.some(m => m && /^piso_baldosa/.test(m.name || '')))) { oc.push(o); o.visible = false; return; }
+        if (/led|lumin|tubo/i.test(o.name)) for (const m of ms) { if (!m || tb.some(t => t[0] === m)) continue; if (m.isMeshBasicMaterial) { tb.push([m, 'c', m.color.clone()]); m.color.multiplyScalar(14); } else if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 1) { tb.push([m, 'e', m.emissiveIntensity]); m.emissiveIntensity *= 14; } } });
+      let i = 0; const una = () => { if (i >= ZN.length) { for (const o of oc) o.visible = true; for (const [m, k, v] of tb) { if (k === 'c') m.color.copy(v); else m.emissiveIntensity = v; } S96.listo = true; aplicar(T); pm.dispose(); return; }
+        const [nm, b, c, h, kz] = ZN[i];
+        const rt = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType, generateMipmaps: false }), cam = new T.CubeCamera(.05, 140, rt);
+        cam.position.set(c[0], 1.5, c[1]); __scene.add(cam); cam.update(renderer, __scene); __scene.remove(cam);
+        const env = pm.fromCubemap(rt.texture); rt.dispose();
+        S96.zonas.push({ nm, tex: env.texture, min: new T.Vector3(b[0], -.05, b[2]), max: new T.Vector3(b[1], h, b[3]), pos: new T.Vector3(c[0], 1.5, c[1]), k: kz });
+        i++; setTimeout(una, 150); };
+      una();
+    } catch (e) { S96.err = String(e); } }
+    function aplicar(T) {
+      const Z = S96.zonas, n = Z.length; if (!n) return; const vist = new Set();
+      const U = { uBk: { value: Z.map(z => z.k) }, uBmin: { value: Z.map(z => z.min) }, uBmax: { value: Z.map(z => z.max) }, uBpos: { value: Z.map(z => z.pos) } };
+      Z.forEach((z, k) => { U['uP' + k] = { value: z.tex }; });
+      const sel = Z.map((z, k) => `${k ? 'else ' : ''}if (k == ${k}) c = textureCubeUV(uP${k}, d, rgh) * uBk[${k}];`).join('\n');
+      const cuerpo = `uniform float uBk[${n}]; uniform vec3 uBmin[${n}]; uniform vec3 uBmax[${n}]; uniform vec3 uBpos[${n}];\n${Z.map((z, k) => `uniform sampler2D uP${k};`).join('\n')}\nvarying vec3 vWp96;
+        int zona96(vec3 p) { int best = 0; float bd = 1e9; for (int k = 0; k < ${n}; k++) { vec3 q = clamp(p, uBmin[k], uBmax[k]); float dd = distance(p.xz, q.xz); if (dd < bd) { bd = dd; best = k; } } return best; }
+        vec4 sonda96(vec3 d, float rgh) { int k = zona96(vWp96); vec4 c = vec4(0.); ${sel} return c; }
+        vec3 caja96(vec3 v) { int k = zona96(vWp96); vec3 bmin = uBmin[0], bmax = uBmax[0], bp = uBpos[0];
+          for (int j = 0; j < ${n}; j++) if (j == k) { bmin = uBmin[j]; bmax = uBmax[j]; bp = uBpos[j]; }
+          vec3 p = clamp(vWp96, bmin + .01, bmax - .01); vec3 r1 = (bmax - p) / v, r2 = (bmin - p) / v, rf = max(r1, r2); float t = min(min(rf.x, rf.y), rf.z);
+          return normalize(p + v * t - bp); }\n`;
+      let pc = T.ShaderChunk.envmap_physical_pars_fragment;
+      pc = pc.replace(/vec4 envMapColor = textureCubeUV\( envMap, (envMapRotation \* )?worldNormal, 1\.0 \);/, 'vec4 envMapColor = sonda96( worldNormal, 1.0 ) * .45;');   /* luz difusa de la zona (antes venía del entorno genérico ×0,6) */
+      pc = pc.replace(/vec4 envMapColor = textureCubeUV\( envMap, (envMapRotation \* )?reflectVec, roughness \);/, 'vec4 envMapColor = sonda96( caja96( reflectVec ), roughness );');
+      if (!/sonda96\( caja96/.test(pc)) { S96.err = 'chunk envmap no reconocido'; return; }
+      __scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || vist.has(m) || !m.isMeshStandardMaterial || !/^piso_baldosa/.test(m.name || '')) continue; vist.add(m);
+        m.envMap = Z[0].tex; m.envMapIntensity = 1; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
+        m.onBeforeCompile = (sh, rr) => { if (prev) prev.call(m, sh, rr); Object.assign(sh.uniforms, U);
+          sh.vertexShader = 'varying vec3 vWp96;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_INSTANCING\n vWp96 = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\n vWp96 = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_physical_pars_fragment>', cuerpo + pc); };
+        m.customProgramCacheKey = () => (pk ? pk() : '') + '|sondas96'; m.needsUpdate = true; S96.mats = (S96.mats || 0) + 1; } });
+    }
+  }
   /* v94: cielo de la trastienda — la losa usaba la textura de adoquín de vereda; pasa a hormigón liso gris claro (ambientCG Concrete034, CC0) */
   { const ic = { c: new Image(), n: new Image() }; ic.c.src = 'cielo_c34_c.webp?v=94'; ic.n.src = 'cielo_c34_n.webp?v=94';
     const iv = setInterval(() => { const T = window.__sala && __sala.T; if (!T || !(window.__techo && __techo.ok) || !ic.c.complete || !ic.n.complete || !ic.c.naturalWidth) return; clearInterval(iv); let n = 0; const vis = new Set();
@@ -5595,7 +5653,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
     if (pc) sc.traverse(o => { if (!o.isMesh) return; for (const m0 of mats(o)) for (const m of todas(m0)) {
       if (hechos.has(m) || !/^piso_baldosa/.test(m.name || '')) continue; hechos.add(m);
       const old = m.map; m.map = pc; if (m.emissiveMap && m.emissiveMap === old) m.emissiveMap = pc;
-      m.normalMap = pn; { const ns = (window.__P94 && __P94.piso_n) ? .22 : .7; m.normalScale.set(ns, ns); } m.roughnessMap = pr; m.roughness = 1; m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, .6); const pobc = m.onBeforeCompile, pkey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (pkey ? pkey() : '') + '|r55'; m.onBeforeCompile = (sh, rr) => { if (pobc) pobc.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, ' + ((window.__P94 && __P94.piso_r) ? '.4' : '.55') + ');'); }; m.metalnessMap = null; m.metalness = 0; m.needsUpdate = true; } });
+      m.normalMap = pn; { const ns = (window.__P94 && __P94.piso_n) ? .22 : .7; m.normalScale.set(ns, ns); } m.roughnessMap = pr; m.roughness = 1; m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, .6); const pobc = m.onBeforeCompile, pkey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (pkey ? pkey() : '') + '|r55'; m.onBeforeCompile = (sh, rr) => { if (pobc) pobc.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, ' + ((window.__P94 && __P94.piso_r) ? '.24' : '.55') + ');'   /* v96: piso pulido; el desenfoque lo da la sonda (antes .4 lo borraba) */); }; m.metalnessMap = null; m.metalness = 0; m.needsUpdate = true; } });
 
     /* 2 · muros interiores: relieve real de yeso pintado (normal + rugosidad) en un canal UV propio (uv2, proyección por caras en el mundo),
           así no se tocan los colores ni las franjas/zócalos de cada muro */
