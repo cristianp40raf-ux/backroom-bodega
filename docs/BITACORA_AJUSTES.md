@@ -991,3 +991,9 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Reemplaza también el entorno genérico RoomEnvironment en el piso (reflejaba paneles de luz que no existen).
 - Física: el reflejo especular sí se desplaza al caminar (es la imagen del tubo); lo que no se mueve es la mancha difusa bajo el tubo, que está horneada.
 - Tubos sobre la fila de pilares (pasillo 1 bodega): existen desde v93 en el modelo base (verificado en captura v93 vs v95); en v95 solo se agregó la tapa de 1 tubo apagado y 1 titilando.
+
+## v97 (2026-12-01)
+- Reflejos con sondas por zona APROBADOS por Cristian (método guardado en la skill blender-arte-bodega).
+- Trastienda al 70 % (elegido por Cristian en escala 85/70/55/40): pasillo norte .7, pasillo de cámaras y merma–recepción .63. Bodega y recepción sin cambio.
+- Fila de luminarias junto al muro de bodega sobre los pilares 1–3 (z ≈ 2,2 m, x 0–38, 13 unidades): venía del modelo del edificio (malla «luminarias», G_Luminarias_Techo; existía igual en v93). Se quitan en el simulador colapsando solo esos triángulos (524) con sus colgadores; red húmeda y estructura intactas. Quedan unos cables finos de suspensión que son parte de «bandejas» (G_Arriostramientos_MEP): no se tocaron.
+- Luz horneada del piso recalculada sin esa fila (tubos_v97.json, ao_piso_v97.webp).
