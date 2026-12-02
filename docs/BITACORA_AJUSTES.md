@@ -1007,3 +1007,8 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 
 ## v99 (2026-12-02)
 - Excepción aprobada: la sala de ventas no se dibuja mientras la cámara en 1ª persona está dentro de la bodega (x −0,2..39,7; z −0,1..12). No cambia el botón Sala ni lo guardado; desde arriba sigue visible. Capturas v98/v99 idénticas en 4 vistas. Ahorro de dibujos: no medido con precisión (SwiftShader).
+
+
+## Plano 2º nivel (2026-12-02)
+- Editor HTML aparte: editores/editor_plano_2do_nivel.html (borrador desde 2 videos + 1 foto; salas y medidas SUPUESTO). Cristian lo edita y exporta JSON (plano_2do_nivel.json) para construir el interior en Blender.
+- Preguntas por confirmar: orden de salas, ubicación sala eléctrica, ancho del pasillo (≈2,4 m), noche 21:00 vs modo día.
