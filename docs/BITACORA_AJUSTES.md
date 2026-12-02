@@ -1012,3 +1012,4 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 ## Plano 2º nivel (2026-12-02)
 - Editor HTML aparte: editores/editor_plano_2do_nivel.html (borrador desde 2 videos + 1 foto; salas y medidas SUPUESTO). Cristian lo edita y exporta JSON (plano_2do_nivel.json) para construir el interior en Blender.
 - Preguntas por confirmar: orden de salas, ubicación sala eléctrica, ancho del pasillo (≈2,4 m), noche 21:00 vs modo día.
+- v2 del editor (2026-12-02): toma el JSON de Cristian; pilares de la trastienda (plano por capas v8: fila E x −47,8 y fila O x −58,65) que suben hasta el techo del 2º nivel; ascensor y escalera en la posición del plano de la trastienda (SUPUESTO, orientación pendiente); oficinas sin casilleros; losa termina en z 69; 2º nivel con noche 21:00 por defecto + botón modo día; borrado «Acceso casino»; oficina 2 realineada (x −59,25 → −59,2).
