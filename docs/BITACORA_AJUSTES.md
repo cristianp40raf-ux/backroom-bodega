@@ -997,3 +997,9 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Trastienda al 70 % (elegido por Cristian en escala 85/70/55/40): pasillo norte .7, pasillo de cámaras y merma–recepción .63. Bodega y recepción sin cambio.
 - Fila de luminarias junto al muro de bodega sobre los pilares 1–3 (z ≈ 2,2 m, x 0–38, 13 unidades): venía del modelo del edificio (malla «luminarias», G_Luminarias_Techo; existía igual en v93). Se quitan en el simulador colapsando solo esos triángulos (524) con sus colgadores; red húmeda y estructura intactas. Quedan unos cables finos de suspensión que son parte de «bandejas» (G_Arriostramientos_MEP): no se tocaron.
 - Luz horneada del piso recalculada sin esa fila (tubos_v97.json, ao_piso_v97.webp).
+
+
+## v98 (2026-12-02)
+- Cristian pidió sacar los «cables sueltos» que quedaron tras quitar la fila de luminarias (v97).
+- Origen: colgadores (varilla roscada + travesaño) de una bandeja portacables de la malla «bandejas» (G_Arriostramientos_MEP), tramo x −4,6 a 38,5, y 5,3–5,4 m, z 1,95–2,25. La bandeja quedaba embutida en el nivel superior del rack.
+- Se colapsaron sus triángulos (colgadores, rejilla y cables) solo en ese muro; red húmeda, estructura y racks intactos.

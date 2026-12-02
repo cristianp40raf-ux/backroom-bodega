@@ -5580,6 +5580,15 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
           if (x > -.5 && x < 40 && z > 1.9 && z < 2.6 && y > 5.5) { const k = I.getX(t); I.setX(t + 1, k); I.setX(t + 2, k); n++; } }
         I.needsUpdate = true; });
       window.__v97 = { filaQuitada: n }; }, 250); }
+  /* v98: fuera el tramo de bandeja portacables del muro de la bodega (x −4,8 a 38,6; z 1,75–2,5; y > 5): colgadores, rejilla y cables.
+     Quedaba embutida en el nivel superior del rack y sus colgadores se veían como cables sueltos tras quitar la fila de luminarias (v97).
+     Solo malla «bandejas»; red húmeda, estructura y racks intactos. */
+  { const iv = setInterval(() => { const B = window.__scene && __scene.getObjectByName('bandejas'); if (!B || !(window.__techo && __techo.ok)) return; clearInterval(iv); let n = 0;
+      B.traverse(o => { if (!o.isMesh || !o.geometry.index) return; o.updateMatrixWorld(true); const P = o.geometry.attributes.position, I = o.geometry.index, v = [0, 1, 2].map(() => new __sala.T.Vector3());
+        for (let t = 0; t < I.count; t += 3) { for (let j = 0; j < 3; j++) v[j].fromBufferAttribute(P, I.getX(t + j)).applyMatrix4(o.matrixWorld);
+          if (v.every(q => q.z > 1.75 && q.z < 2.5 && q.y > 5 && q.x > -8 && q.x < 45)) { const k = I.getX(t); I.setX(t + 1, k); I.setX(t + 2, k); n++; } }
+        I.needsUpdate = true; });
+      window.__v98 = { bandejaQuitada: n }; }, 250); }
   /* v96 · reflejos del piso con sondas de reflexión por zona (técnica de juegos: cubemap con corrección de caja / "box-projected").
      Reemplaza el reflejo dibujado a mano de v94–v95 (atravesaba muros y salas, mezclaba tubos de otros pasillos) y el entorno genérico
      RoomEnvironment en los pisos (paneles de luz que no existen). Cada zona toma UNA foto 360° de la escena real desde su centro
