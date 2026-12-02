@@ -1003,3 +1003,7 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Cristian pidió sacar los «cables sueltos» que quedaron tras quitar la fila de luminarias (v97).
 - Origen: colgadores (varilla roscada + travesaño) de una bandeja portacables de la malla «bandejas» (G_Arriostramientos_MEP), tramo x −4,6 a 38,5, y 5,3–5,4 m, z 1,95–2,25. La bandeja quedaba embutida en el nivel superior del rack.
 - Se colapsaron sus triángulos (colgadores, rejilla y cables) solo en ese muro; red húmeda, estructura y racks intactos.
+
+
+## v99 (2026-12-02)
+- Excepción aprobada: la sala de ventas no se dibuja mientras la cámara en 1ª persona está dentro de la bodega (x −0,2..39,7; z −0,1..12). No cambia el botón Sala ni lo guardado; desde arriba sigue visible. Capturas v98/v99 idénticas en 4 vistas. Ahorro de dibujos: no medido con precisión (SwiftShader).

@@ -5580,6 +5580,14 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
           if (x > -.5 && x < 40 && z > 1.9 && z < 2.6 && y > 5.5) { const k = I.getX(t); I.setX(t + 1, k); I.setX(t + 2, k); n++; } }
         I.needsUpdate = true; });
       window.__v97 = { filaQuitada: n }; }, 250); }
+  /* v99: la sala de ventas no se dibuja mientras la cámara en 1ª persona está dentro de la bodega (no se ve desde ahí; libera dibujos para los 30 FPS).
+     No cambia el botón Sala ni lo guardado: solo oculta mientras dura. Desde arriba la sala sigue visible. */
+  { let dentro = null; setInterval(() => { const S = window.__sala, C = window.__cam; if (!S || !S.ok || !S.g || !C) return;
+      const maq = !!(window.__fx && __fx.FX && __fx.FX.view === 'maq'), p = C.position;
+      const d = !maq && p.x > -0.2 && p.x < 39.7 && p.z > -0.1 && p.z < 12.0 && p.y < 9;
+      if (d === dentro) return; dentro = d; const ver = S.on && !d;
+      S.g.visible = ver; __scene.traverse(o => { if (o.isMesh && /sala_fondo/.test(o.name)) o.visible = !ver; });
+      window.__v99 = { salaOcultaEnBodega: d }; }, 300); }
   /* v98: fuera el tramo de bandeja portacables del muro de la bodega (x −4,8 a 38,6; z 1,75–2,5; y > 5): colgadores, rejilla y cables.
      Quedaba embutida en el nivel superior del rack y sus colgadores se veían como cables sueltos tras quitar la fila de luminarias (v97).
      Solo malla «bandejas»; red húmeda, estructura y racks intactos. */
