@@ -5580,6 +5580,83 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
           if (x > -.5 && x < 40 && z > 1.9 && z < 2.6 && y > 5.5) { const k = I.getX(t); I.setX(t + 1, k); I.setX(t + 2, k); n++; } }
         I.needsUpdate = true; });
       window.__v97 = { filaQuitada: n }; }, 250); }
+  /* v100 · 2º nivel (fase 1): interior hecho en Blender (n2/n2_interior_v1.glb) según el plano v3 de Cristian.
+     Límite del 2º nivel: x −59,2..−46,4 · z 18,2..69 · desde 3,45 m. Todo lo de la trastienda/sala que invadía ese volumen
+     (bandejas, colgadores, luminarias, red húmeda, ductos y luces de sala, vigas bajas, baranda vieja) se colapsa o recorta a 3,4 m.
+     Se conservan: losa, muros de la cáscara (menos el muro sur, reemplazado con aberturas), cubierta, pilares de la trastienda. */
+  { const N2 = window.__n2 = { ok: false, quitados: {}, recortados: 0 };
+    const VX0 = -59.15, VX1 = -46.45, VZ0 = 18.25, VZ1 = 68.95, VY0 = 3.45, VY1 = 10.2;
+    const PIL = [18.25, 26.07, 33.75, 41.33, 48.95, 56.95].map(z => [-47.8, z]).concat([18.25, 26.07, 33.75, 41.33, 48.95, 56.95, 60.94, 65].map(z => [-58.65, z]));
+    const esPilar = (x, z) => PIL.some(p => Math.abs(p[0] - x) < .6 && Math.abs(p[1] - z) < .6);
+    const tex = (w, h, dib, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; dib(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]);
+      t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); return t; };
+    const baldosa = (base, junta, var_) => tex(512, 512, (g, w, h) => { g.fillStyle = junta; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = (Math.random() - .5) * var_; g.fillStyle = `rgb(${base[0] + v},${base[1] + v},${base[2] + v})`; g.fillRect(i * 256 + 3, j * 256 + 3, 250, 250);
+        for (let k = 0; k < 900; k++) { const s = (Math.random() - .5) * 14; g.fillStyle = `rgba(${128 + s},${128 + s},${128 + s},.05)`; g.fillRect(i * 256 + 3 + Math.random() * 250, j * 256 + 3 + Math.random() * 250, 2, 2); } } }, [1 / 1.2, 1 / 1.2]);
+    const damero = () => tex(512, 512, (g, w, h) => { g.fillStyle = '#6d6a66'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#a8a49c' : '#5b5c60'; g.fillRect(i * 256 + 3, j * 256 + 3, 250, 250); } }, [1 / 1.2, 1 / 1.2]);
+    const franjas = () => tex(256, 256, (g, w, h) => { g.fillStyle = '#e8b80c'; g.fillRect(0, 0, w, h); g.fillStyle = '#151515';
+      for (let k = -4; k < 8; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64 + 32, 0); g.lineTo(k * 64 + 32 - h, h); g.lineTo(k * 64 - h, h); g.fill(); } }, [1.5, 1.5]);
+    const celosia = () => tex(128, 256, (g, w, h) => { g.fillStyle = '#d4d4d0'; g.fillRect(0, 0, w, h); g.fillStyle = '#9a9a96';
+      for (let y = 150; y < 240; y += 8) g.fillRect(14, y, w - 28, 3); }, [1.15, .5]);
+    function materiales(R) {
+      const T = { piso: baldosa([196, 196, 192], '#8d8d8a', 8), dam: damero(), fr: franjas(), ce: celosia() };
+      R.traverse(o => { if (!o.isMesh) return; o.raycast = () => {}; o.castShadow = false; o.receiveShadow = false; o.matrixAutoUpdate = false; o.updateMatrix();
+        const m = o.material, n = m.name || ''; m.envMapIntensity = .35;
+        if (n === 'n2_piso_ceramica') { m.map = T.piso; m.color.setRGB(1, 1, 1); m.roughness = .32; }
+        else if (n === 'n2_piso_damero') { m.map = T.dam; m.color.setRGB(1, 1, 1); m.roughness = .35; }
+        else if (n === 'n2_puerta_franjas') { m.map = T.fr; m.color.setRGB(1, 1, 1); }
+        else if (n === 'n2_puerta_celosia') { m.map = T.ce; m.color.setRGB(1, 1, 1); }
+        else if (n === 'n2_vidrio') { m.transparent = true; m.opacity = .28; m.depthWrite = false; m.roughness = .05; m.metalness = 0; m.color.setRGB(.55, .63, .68); m.envMapIntensity = 1; }
+        else if (n === 'n2_led') { m.emissive.setRGB(1, .98, .94); m.emissiveIntensity = 2.2; m.color.setRGB(1, 1, 1); m.toneMapped = false; }
+        else if (n === 'n2_losa_oscura') { m.side = THREE.DoubleSide; }
+        /* v100: luz interior de noche (los tubos están encendidos): relleno barato sin luces extra; la luz horneada va en la pasada final */
+        if (!/n2_led|n2_vidrio|n2_losa_oscura|n2_varilla/.test(n)) { m.emissive = (m.map ? new THREE.Color(1, 1, 1) : m.color.clone()).multiplyScalar(/piso/.test(n) ? .2 : .26); if (m.map) m.emissiveMap = m.map; m.emissiveIntensity = 1; }
+        m.needsUpdate = true; });
+    }
+    /* Límite del 2º nivel por sombreador: cualquier pieza ajena dentro del volumen no se dibuja (corte limpio, sin agujeros abajo).
+       Excepción: los pilares de la trastienda, que suben hasta el techo del 2º nivel. */
+    const GL_PIL = 'const vec2 N2P[' + PIL.length + '] = vec2[' + PIL.length + '](' + PIL.map(p => 'vec2(' + p[0].toFixed(3) + ',' + p[1].toFixed(3) + ')').join(',') + ');';
+    function cortar(m) { if (!m || m.userData.n2c || /^n2_/.test(m.name || '')) return; m.userData.n2c = 1;
+      const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
+      m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r);
+        if (!sh.fragmentShader.includes('#include <clipping_planes_fragment>') || !sh.vertexShader.includes('#include <project_vertex>')) return;
+        sh.vertexShader = 'varying vec3 vN2w;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 n2p = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n n2p = instanceMatrix * n2p;\n#endif\n vN2w = (modelMatrix * n2p).xyz; }');
+        sh.fragmentShader = 'varying vec3 vN2w;\n' + GL_PIL + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vN2w.x > -58.97 && vN2w.x < -46.45 && vN2w.z > 18.25 && vN2w.z < 68.95 && vN2w.y > 3.42 && vN2w.y < 7.19) { bool n2k = false; for (int i = 0; i < ' + PIL.length + '; i++) { if (abs(vN2w.x - N2P[i].x) < .36 && abs(vN2w.z - N2P[i].y) < .36) n2k = true; } if (!n2k) discard; }'); };
+      m.customProgramCacheKey = () => (key ? key() : '') + '|n2c'; m.needsUpdate = true; }
+    const PROTEGE = /^(n2_interior|cubiertas|cubiertas_inferior|muros_edificio|estructura_2|G_Techo_Exterior|cielos_nivel2_[2-7])$/;
+    function limpiar() {
+      const T = THREE, v = [0, 1, 2].map(() => new T.Vector3()), M = new T.Matrix4(), W = new T.Matrix4(), bb = new T.Box3(), c = new T.Vector3();
+      const anota = (k, n) => { N2.quitados[k] = (N2.quitados[k] || 0) + n; };
+      __scene.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        let a = o, prot = false; while (a && a !== __scene) { if (PROTEGE.test(a.name || '')) { prot = true; break; } a = a.parent; } if (prot) return;
+        const nm = o.name || (o.parent && o.parent.name) || '?';
+        if (/^cielos_nivel2_(9|10|11)$/.test(o.name)) { o.visible = false; anota(o.name + ' (escalera/pozo viejos)', 1); return; }
+        if (/^tras_nariz_esc$/.test(o.name)) { o.visible = false; anota('escalera vieja (narices)', 1); return; }
+        if (!o.isInstancedMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); o.updateMatrixWorld(true); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+          if (bb.min.x > -56.05 && bb.max.x < -51.95 && bb.min.z > 70.5 && bb.max.z < 73.45 && bb.max.y < 3.2 && bb.max.y - bb.min.y > 1.5) { o.visible = false; anota('escalera vieja (' + nm + ')', 1); return; } }   /* la escalera se movió junto al ascensor (plano v3) */
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(cortar);
+        o.updateMatrixWorld(true); const P = o.geometry.attributes.position, I = o.geometry.index;
+        if (o.isInstancedMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); let cambio = false;
+          for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); W.multiplyMatrices(o.matrixWorld, M); bb.copy(o.geometry.boundingBox).applyMatrix4(W); bb.getCenter(c);
+            if (!(c.x > VX0 && c.x < VX1 && c.z > VZ0 && c.z < VZ1) || bb.min.y < 3.35) continue;    /* solo piezas enteras sobre la losa */
+            if (esPilar(c.x, c.z)) continue;
+            M.makeScale(0, 0, 0); o.setMatrixAt(k, M); anota(nm, 1); cambio = true; }
+          if (cambio) o.instanceMatrix.needsUpdate = true;
+          return; }
+        if (!I || o.name !== 'cielos_nivel2_8') return; let n = 0;
+        for (let t = 0; t < I.count; t += 3) { for (let j = 0; j < 3; j++) v[j].fromBufferAttribute(P, I.getX(t + j)).applyMatrix4(o.matrixWorld);
+          if (v.every(q => q.z > 68.8 && q.z < 69.2 && q.y > 2.9)) { const k0 = I.getX(t); I.setX(t + 1, k0); I.setX(t + 2, k0); n++; } }   /* muro sur: reemplazado con aberturas */
+        if (n) { I.needsUpdate = true; anota(nm + ' (muro sur)', n); } });
+    }
+    const iv = setInterval(() => { if (!(window.__techo && __techo.ok && window.__sala && __sala.ok && window.__trasKit && __scene.getObjectByName('trastienda_ext'))) return; clearInterval(iv);
+      fetch('n2/n2_interior_v1.glb?v=100').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(buf => new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no)))
+        .then(gl => { const R = gl.scene; R.name = 'n2_interior'; materiales(R); limpiar(); __scene.add(R); N2.R = R; N2.ok = true;
+          const losa = []; R.traverse(o => { if (o.isMesh && /n2_losa_oscura|n2_bandeja|n2_varilla/.test(o.material.name)) losa.push(o); });
+          setInterval(() => { const sin = window.__techo && __techo.techo === false; for (const o of losa) o.visible = !sin; }, 500);   /* sin techo: se ve el 2º nivel desde arriba */
+        }).catch(e => { N2.err = String(e && e.message || e); console.warn('n2', e); }); }, 300); }
   /* v99: la sala de ventas no se dibuja mientras la cámara en 1ª persona está dentro de la bodega (no se ve desde ahí; libera dibujos para los 30 FPS).
      No cambia el botón Sala ni lo guardado: solo oculta mientras dura. Desde arriba la sala sigue visible. */
   { let dentro = null; setInterval(() => { const S = window.__sala, C = window.__cam; if (!S || !S.ok || !S.g || !C) return;
