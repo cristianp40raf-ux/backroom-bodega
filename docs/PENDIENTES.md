@@ -1,6 +1,6 @@
 # Pendientes del proyecto (recordatorio)
 
-Actualizado: 2026-12-02 · Última versión publicada: v98
+Actualizado: 2026-12-03 · Última versión publicada: v100 (no aprobada)
 
 ## Reglas vigentes
 - Modelo en Blender; no bajar calidad de texturas (excepción: personas).
@@ -22,6 +22,12 @@ Actualizado: 2026-12-02 · Última versión publicada: v98
 ## Orden aprobado (2026-12-02)
 1. Interior de cámaras frigoríficas → 2. Segundo nivel → 3. Fachada → 4. Estacionamiento → 5. Pasada final de terminaciones (luz horneada muros/sala, muro de sala blanco con yeso, aluminio de paneles, patio, muros duplicados)
 - Versión base aprobada: rama `base-v98` en GitHub; cada zona nueva va en su propio bloque y se compara con las vistas de v98.
+
+## Biblioteca de materiales (2026-12-03)
+- Fuente única: docs/MATERIALES.md + docs/materiales.json. Ningún bloque nuevo inventa materiales.
+- [ ] Decidir unificaciones propuestas (2º nivel → materiales de trastienda; blancos de muro; relleno emisivo por zona)
+- [ ] Identificar material de pilares de trastienda (malla fusionada lote89)
+- [ ] Reemplazar texturas canvas por fotográficas (piso sala, piso y puertas 2º nivel)
 
 ## Pendientes abiertos
 - [ ] Patio: corregir los cambios que aparecieron (posible origen: agrupación v89 o capa de sombra v93 — SUPUESTO)
