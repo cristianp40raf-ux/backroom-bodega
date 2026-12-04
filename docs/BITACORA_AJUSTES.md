@@ -1026,3 +1026,14 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - v100 NO aprobada por Cristian. Se vuelve a v99 (artefacto y GitHub). Respaldo de v100: index_v100_respaldo_no_aprobada.html (fuera del repo). El 2º nivel se rehace desde cero (v101) con la biblioteca de materiales.
 - Errores de v100 reportados: (a) escaleras y ascensores viejos superpuestos con los nuevos; (b) muro del 2º nivel visible desde la trastienda (frente a la oficina Gamma); (c) cielo/paneles de la trastienda cortados en el sector de cámaras (lácteos): abertura entre muro y cielo.
 - Pilares del pasillo del 2º nivel: van pegados al muro de las ventanas (Cristian).
+
+## Errores de v100 · causa y regla para v101 (2026-12-04)
+| Error (Cristian) | Causa | Regla para v101 |
+|---|---|---|
+| (a) Escaleras y ascensores viejos superpuestos con los nuevos | Se ocultaron piezas por adivinanza de caja; quedaron la escalera del kit, el ascensor del kit (cartel ASCENSOR) y restos del edificio | Inventario completo de la zona x −56..−49,5 · z 68..74 antes de construir; retirar todo lo viejo por id; verificar desde 4 ángulos |
+| (b) Muro del 2º nivel visible en el cielo de la trastienda (frente a la oficina Gamma) | Se reemplazó el muro sur de la cáscara por uno nuevo con franja azul, visible desde abajo | Nada del 2º nivel se ve desde la trastienda; no se reemplazan superficies que miran a la trastienda; solo aberturas mínimas para escalera y ascensor |
+| (c) Abertura entre paneles y cielo en el sector de cámaras (lácteos) | El corte por volumen empezaba en 3,42 m en toda la planta y cortó paneles/cielo de la trastienda | Sin corte por volumen; solo se retiran objetos listados y verificados sobre el cielo de la trastienda; la trastienda conserva textura y material intactos |
+
+- Pilares del pasillo del 2º nivel: pegados al muro de las ventanas.
+- Tablero eléctrico junto a cámara de panadería / ascensor: de él nace una bandeja con cables que sube por el muro hasta el 2º nivel (debe continuar la línea).
+- Esquemas de Cristian de escalera y ascensor (1er y 2º nivel) interpretados en docs/zona_escalera_ascensor_lectura.png (pendiente su confirmación).
