@@ -1020,3 +1020,9 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Interior construido en Blender (blender/n2/build_n2.py → n2/n2_interior_v1.glb) según el plano v3 de Cristian: piso baldosa 60 cm y damero en descanso, muros con franja azul y guardapolvo, puertas (celosía baños, franjas sala eléctrica, corredera frigorífico), ventanas de oficinas, casino con muro de vidrio, muro de ventanas con persianas, cielo oscuro a 3,8 m (SUPUESTO), bandeja perforada y de rejilla, tubos LED, escalera en U con baranda blanca, ascensor junto a ella, muro sur nuevo con aberturas.
 - Límite del 2º nivel (x −58,97..−46,45 · z 18,25..68,95 · y 3,42..7,19): corte por sombreador; nada ajeno se dibuja dentro salvo los 14 pilares de la trastienda. Piezas enteras sobre la losa (bandejas de alambre, colgadores, luces de sala, etc.) se ocultan por instancia. Escalera vieja del kit, pozo y escalera viejos del edificio y muro sur de la cáscara: ocultos.
 - QA: trastienda en 4 vistas idéntica a v99. Supuestos: altura de cielo y tabiques, ancho del ascensor, tramos de la escalera y acceso a su pie, pilares de la fila este a 0,3 m del muro de oficinas (plano por capas) vs foto.
+
+
+## Vuelta a v99 (2026-12-04)
+- v100 NO aprobada por Cristian. Se vuelve a v99 (artefacto y GitHub). Respaldo de v100: index_v100_respaldo_no_aprobada.html (fuera del repo). El 2º nivel se rehace desde cero (v101) con la biblioteca de materiales.
+- Errores de v100 reportados: (a) escaleras y ascensores viejos superpuestos con los nuevos; (b) muro del 2º nivel visible desde la trastienda (frente a la oficina Gamma); (c) cielo/paneles de la trastienda cortados en el sector de cámaras (lácteos): abertura entre muro y cielo.
+- Pilares del pasillo del 2º nivel: van pegados al muro de las ventanas (Cristian).
