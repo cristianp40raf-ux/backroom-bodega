@@ -1037,3 +1037,10 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Pilares del pasillo del 2º nivel: pegados al muro de las ventanas.
 - Tablero eléctrico junto a cámara de panadería / ascensor: de él nace una bandeja con cables que sube por el muro hasta el 2º nivel (debe continuar la línea).
 - Esquemas de Cristian de escalera y ascensor (1er y 2º nivel) interpretados en docs/zona_escalera_ascensor_lectura.png (pendiente su confirmación).
+
+
+## Datos del 2º nivel (2026-12-04)
+- Puerta del ascensor: 1er nivel cara norte (hacia el espacio con la cámara de panadería, mirando a merma); 2º nivel hacia el descanso. Confirmado.
+- Pedido: habilitar 1ª persona en el 2º nivel.
+- Cubierta del 2º nivel: sobresale ≈1,5 m sobre el techo de la estructura; por las ventanas del pasillo se ven ductos de ventilación sobre ese techo (vista aérea de Cristian).
+- Guía de marca PrimesMart: guardada fuera del repo público (carpeta privada de salidas y memoria), hasta que Cristian decida si va al repo.
