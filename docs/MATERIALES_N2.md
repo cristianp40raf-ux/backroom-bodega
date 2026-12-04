@@ -1,4 +1,4 @@
-# 2º nivel — materiales propuestos (fase 1, para aprobar)
+# 2º nivel — materiales (fase 1) — APROBADO por Cristian 2026-12-04
 
 Fecha 2026-12-04. Regla: todo sale de `docs/MATERIALES.md`. Colores calibrados contra la foto del descanso (escalera, ascensor y sala de reuniones), corrigiendo la exposición de la cámara con el blanco del muro (×1,3).
 
@@ -6,7 +6,7 @@ Fecha 2026-12-04. Regla: todo sale de `docs/MATERIALES.md`. Colores calibrados c
 | Elemento del 2º nivel | id de la biblioteca |
 |---|---|
 | Muros y tabiques, parte blanca; costados de la escalera | MURO_PINTURA_BLANCA |
-| Perfil gris sobre la franja azul | ZOCALO_METALICO |
+| Perfil gris sobre la franja | ZOCALO_METALICO |
 | Cielo de losa a la vista | HORMIGON_LOSA |
 | Pilares (continuación de los de la trastienda) | HORMIGON_PILAR (mismo material que abajo; por identificar) |
 | Bandeja perforada / bandeja de rejilla | BANDEJA_PERFORADA / BANDEJA_REJILLA |
@@ -26,13 +26,13 @@ Fecha 2026-12-04. Regla: todo sale de `docs/MATERIALES.md`. Colores calibrados c
 | GOMA_NEGRA | goma #111111 r0,9 | Huella de los peldaños |
 | TABLERO_METALICO | tras_tabcam_cuerpo #c9cdcc r0,45 m0,4 | Gabinetes eléctricos del pasillo |
 
-## Nuevos (no existen; requieren tu aprobación)
-| Nuevo id | Valores propuestos | Fuente |
+## Nuevos (aprobados 2026-12-04)
+| Nuevo id | Valores | Fuente |
 |---|---|---|
-| MURO_FRANJA_AZUL | #154092 · rugosidad 0,6 · metal 0 | Foto (medido #103170 sin corregir) |
-| PISO_N2_PORCELANATO | 60×60 · claro #d6cdc7 y gris #969192 (damero del descanso) · rugosidad 0,3 · refleja con sondas | Foto; textura fotográfica CC0 a elegir con muestras |
-| PERSIANA_TELA | blanco #eceae4 · rugosidad 0,9 · leve translucidez | Video del pasillo |
-| PANEL_GRAFICA_AZUL | azul liso #1d7fd0 · rugosidad 0,5, sin logos (la gráfica real tiene marca) | Foto del pozo del ascensor |
+| MURO_FRANJA_PRIME | #0F4C5C Deep Petrol (marca PrimesMart) · rugosidad 0,6 · metal 0. **No azul real** (decisión de Cristian) | Marca |
+| PISO_N2_PORCELANATO | 60×60 · claro #d6cdc7 / damero gris #969192 en el descanso · rugosidad 0,22–0,47 · sondas de reflejo · ambientCG Tiles139 CC0 recalibrada (n2piso_c / n2piso_dam_c / n2piso_n / n2piso_r) | Foto del descanso |
+| PERSIANA_TELA | blanco #eceae4 · rugosidad 0,9 | Video del pasillo |
+| PANEL_GRAFICA_PRIME | turquesa #2A9D8F (marca) · rugosidad 0,5 · sin marcas reales | Marca |
 
 ## Medidas realistas (de fotos y videos, no de los esquemas)
 - Escalera: 20 contrahuellas de 0,17 m (3,4 m) · huella 0,28 m · ancho 1,05 m · descanso en la esquina. Conteo de peldaños por foto: SUPUESTO ±2.

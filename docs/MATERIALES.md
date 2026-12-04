@@ -1,6 +1,6 @@
 # Biblioteca de materiales — Backroom Bodega
 
-Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el simulador. Datos máquina: `docs/materiales.json`.
+Versión 2 · 2026-12-04 · fuente: inventario automático de v99 y v100 en el simulador. Datos máquina: `docs/materiales.json`.
 
 ## Regla
 - Ningún bloque nuevo inventa materiales. Usa un **id** de esta lista (mismos valores, misma textura).
@@ -42,12 +42,12 @@ Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el s
 - **Recomendación**: Mantener; a futuro reemplazar el canvas por textura fotográfica (regla de texturas reales).
 
 ### `PISO_N2_PORCELANATO` — Porcelanato 60×60 gris claro del 2º nivel (foto del pasillo)
-- **Referencia**: 2º nivel · n2_piso_ceramica (v100) · **Estado**: SUPUESTO
-- **Valores**: Standard · color #ffffff · rugosidad 0.32 · metalicidad 0.0 · relleno emisivo ≈ 0,2 · env 0.35
-- **Textura**: PENDIENTE: hoy es canvas generado (incumple la regla de texturas fotográficas) · **Escala**: baldosa 0,6 m
-- **Refleja**: debería: la foto muestra brillo y reflejo de las ventanas · **Sombra**: recibe
-- **Variantes que hoy difieren**: n2_piso_damero (descanso, damero gris/beige)
-- **Recomendación**: Reemplazar por textura CC0 de porcelanato (ambientCG) calibrada contra la foto; incluir en sondas de reflejo.
+- **Referencia**: 2º nivel · n2_piso_ceramica (v100) · **Estado**: APROBADO (2026-12-04)
+- **Valores**: Standard · color #ffffff · rugosidad 0.3 · metalicidad 0.0 · relleno emisivo = textura × 0,22 (igual que la trastienda) · env 0.35
+- **Textura**: n2piso_c.webp (claro) / n2piso_dam_c.webp (damero del descanso) + n2piso_n normal 0,25 + n2piso_r rugosidad 0,22–0,47 · ambientCG Tiles139 CC0, desaturada 75 %, contraste local 55 %, calibrada a #d6cdc7 (claro) y #969192 (gris) · **Escala**: 6 × 6 baldosas de 0,6 m por textura (3,6 m)
+- **Refleja**: sí: sondas de reflejo (como el piso de la trastienda) · **Sombra**: recibe
+- **Variantes que hoy difieren**: damero gris/claro en el descanso frente a escalera y ascensor
+- **Recomendación**: Comparar con la foto del descanso en el QA de v101.
 
 ## Muros y cielos
 
@@ -59,12 +59,12 @@ Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el s
 - **Variantes que hoy difieren**: trastienda · sala_muro_trastienda / sala_muro_bajo_n2 / sala_muro_bodega: Lambert + canvas (sin rugosidad ni reflejo); trastienda · tras_blanco #eeefec r0,5 (objetos del kit, casilleros); edificio · pintura_interior (textura 2048) r0,85; edificio · muro_bruto (textura 2048) r0,9; vestíbulo · tras_parante_blanco #e8e7e2 r0,6; 2º nivel · n2_muro_blanco #efefec r0,85 (v100)
 - **Recomendación**: 6 blancos distintos para el mismo muro. Unificar al menos el 2º nivel ya mismo; los muros de la trastienda (Lambert) solo con capturas y tu aprobación, porque cambian algo aprobado. Pendiente real: muro de la sala visto desde la trastienda es blanco con parches de yeso.
 
-### `MURO_FRANJA_AZUL` — Franja azul inferior de muros (1,2 m) del 2º nivel
-- **Referencia**: 2º nivel · n2_muro_azul (v100) · **Estado**: SUPUESTO
-- **Valores**: Standard · color #306fc4 · rugosidad 0.6 · metalicidad 0.0 · relleno ≈ 0,26 · env 0.35
+### `MURO_FRANJA_PRIME` — Franja inferior de muros (1,2 m) del 2º nivel — en la tienda real es azul; en la simulación va en el color de la marca PrimesMart
+- **Referencia**: marca PrimesMart · Deep Petrol (muros estructurales) · **Estado**: APROBADO (2026-12-04, Cristian: color de su marca, no azul real)
+- **Valores**: Standard · color #0F4C5C · rugosidad 0.6 · metalicidad 0.0 · relleno emisivo = color × 0,22 · env 0.35
 - **Textura**: ninguna · **Escala**: —
 - **Refleja**: mate · **Sombra**: recibe
-- **Recomendación**: Calibrar el color contra la foto del pasillo (se ve más oscuro, ≈ #1f4fae). Sin referencia previa en trastienda ni bodega.
+- **Recomendación**: Nunca azul saturado: la marca lo prohíbe.
 
 ## Hormigón
 
@@ -151,6 +151,20 @@ Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el s
 - **Variantes que hoy difieren**: 2º nivel · n2_guardapolvo #c4c5c8 m1 (v100, casi igual)
 - **Recomendación**: Igualar exacto.
 
+### `NARIZ_PELDANO` — Nariz amarilla de peldaños
+- **Referencia**: trastienda · tras_nariz_esc · **Estado**: APROBADO (existe en trastienda)
+- **Valores**: Standard · color #e3b81f · rugosidad 0.5 · metalicidad 0.0 · relleno como trastienda · env 0.35
+- **Textura**: ninguna · **Escala**: —
+- **Refleja**: mate · **Sombra**: recibe
+- **Recomendación**: —
+
+### `TABLERO_METALICO` — Gabinetes eléctricos (tableros)
+- **Referencia**: trastienda · tras_tabcam_cuerpo · **Estado**: APROBADO (existe en trastienda)
+- **Valores**: Standard · color #c9cdcc · rugosidad 0.45 · metalicidad 0.4 · relleno como trastienda · env 0.35
+- **Textura**: ninguna · **Escala**: —
+- **Refleja**: leve · **Sombra**: recibe
+- **Recomendación**: —
+
 ## Racks y estanterías
 
 ### `RACK_NARANJA` — Viga de rack pintada naranja
@@ -187,6 +201,20 @@ Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el s
 - **Variantes que hoy difieren**: bodega · pallet_azul #24579a, caja_azul #34598f (sin textura)
 - **Recomendación**: A futuro, aplicar la textura del kit también en la bodega.
 
+### `GOMA_NEGRA` — Huella de goma de peldaños
+- **Referencia**: trastienda · goma · **Estado**: APROBADO (existe en trastienda)
+- **Valores**: Standard · color #111111 · rugosidad 0.9 · metalicidad 0.0 · relleno — · env 0.35
+- **Textura**: ninguna · **Escala**: —
+- **Refleja**: mate · **Sombra**: recibe
+- **Recomendación**: —
+
+### `PERSIANA_TELA` — Persianas de tela de las ventanas del pasillo
+- **Referencia**: video del pasillo del 2º nivel · **Estado**: APROBADO (2026-12-04)
+- **Valores**: Standard · color #eceae4 · rugosidad 0.9 · metalicidad 0.0 · relleno emisivo = color × 0,22 · env 0.35
+- **Textura**: ninguna · **Escala**: —
+- **Refleja**: mate · **Sombra**: recibe
+- **Recomendación**: —
+
 ## Vidrios
 
 ### `VIDRIO_INTERIOR` — Vidrio claro interior (caseta, oficinas, casino)
@@ -216,6 +244,22 @@ Versión 1 · 2026-12-03 · fuente: inventario automático de v99 y v100 en el s
 - **Refleja**: leve · **Sombra**: —
 - **Variantes que hoy difieren**: sala · puerta_gris #5b6064; edificio · puerta_metal (textura acero_pintado); 2º nivel · n2_puerta #e7e7e5, n2_puerta_celosia, n2_puerta_franjas (canvas)
 - **Recomendación**: Definir con fotos los 3–4 tipos reales de puerta y fijarlos aquí.
+
+## Señalética
+
+### `FRANJAS_SEGURIDAD` — Franjas de seguridad amarillo/negro
+- **Referencia**: trastienda · kit78_tras_franjas · **Estado**: APROBADO (existe en trastienda)
+- **Valores**: Standard · color #ffffff · rugosidad 0.6 · metalicidad 0.0 · relleno como trastienda · env 0.35
+- **Textura**: franjas_diff (la misma de la trastienda) · **Escala**: —
+- **Refleja**: mate · **Sombra**: recibe
+- **Recomendación**: —
+
+### `PANEL_GRAFICA_PRIME` — Panel gráfico del pozo del ascensor (en la tienda real lleva otra marca)
+- **Referencia**: marca PrimesMart · Vibrant Turquoise · **Estado**: APROBADO (2026-12-04, Cristian: turquesa de su marca)
+- **Valores**: Standard · color #2A9D8F · rugosidad 0.5 · metalicidad 0.0 · relleno emisivo = color × 0,22 · env 0.35
+- **Textura**: ninguna (logo PRIME plano opcional, #F7FFFD) · **Escala**: —
+- **Refleja**: mate · **Sombra**: recibe
+- **Recomendación**: Sin marcas reales; solo PrimesMart/PRIME.
 
 ## Diagnóstico del inventario
 
