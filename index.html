@@ -5799,12 +5799,23 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
       if (Math.abs(h - hAct) > .01 || Math.abs(p.y - (h + 1.65)) > .08) { hAct = h; __fp(p.x, p.z, C.rotation.y, C.rotation.x, h + 1.65); }
       if (!enN2 && h >= F - .01) entrar(true); else if (enN2 && he != null && he < 2.0) entrar(false);
       if (enN2) ocultarAbajo(p.z < 66.0); }, 50);
-    /* botón «2º nivel» junto al elevador */
-    { const b0 = document.getElementById('bElev'); if (b0) { b0.insertAdjacentHTML('afterend', '<button id="bN2" aria-pressed="false" title="Sube al 2º nivel (zona de descanso, frente a la escalera y el ascensor)">2º nivel</button>');
-      const b = document.getElementById('bN2'); b.onclick = () => { if (!N2.ok) return; if (window.__fx && __fx.FX && __fx.FX.view === 'maq') __fx.setMaq(false);
-        if (enN2) { hAct = 0; entrar(false); N2.ir = [-54.6, 71.7, performance.now() + 10000]; __fp(-54.6, 71.7, Math.PI / 2 * -1, 0, 1.65); b.setAttribute('aria-pressed', false); if (typeof toast === 'function') toast('Bajaste a la trastienda, al pie de la escalera'); }
-        else { hAct = F; N2.ir = [-51.6, 67.2, performance.now() + 10000]; __fp(-51.6, 67.2, 0, 0, F + 1.65); entrar(true); b.setAttribute('aria-pressed', true); if (typeof toast === 'function') toast('2º nivel: zona de descanso. El pasillo con ventanas sigue al norte'); } };
-      setInterval(() => b.setAttribute('aria-pressed', !!enN2), 600); } }
+    /* «2º nivel»: botón en la barra de vista (junto a «Desde arriba» y «1ª persona») y otro junto al elevador */
+    function irN2() { if (!N2.ok) { if (typeof toast === 'function') toast('El 2º nivel aún se está cargando'); return; }
+      if (window.__fx && __fx.FX && __fx.FX.view === 'maq') __fx.setMaq(false);
+      if (enN2) { hAct = 0; entrar(false); N2.ir = [-54.6, 71.7, performance.now() + 10000]; __fp(-54.6, 71.7, Math.PI / 2 * -1, 0, 1.65); if (typeof toast === 'function') toast('Bajaste a la trastienda, al pie de la escalera'); }
+      else { hAct = F; N2.ir = [-47.6, 66.8, performance.now() + 10000]; __fp(-47.6, 66.8, 0, 0, F + 1.65); entrar(true); if (typeof toast === 'function') toast('2º nivel en 1ª persona: camina con W A S D o las flechas; el pasillo con ventanas sigue al norte. Para bajar, usa la escalera o este mismo botón'); } }
+    N2.ir2 = irN2;
+    const ponBotones = () => { let listo = true;
+      const fp = document.getElementById('vFp');
+      if (fp && !document.getElementById('vN2')) fp.insertAdjacentHTML('afterend', '<button class="ub" id="vN2" aria-pressed="false" title="Primera persona en el 2º nivel (descanso, pasillo, oficinas). Se sube y baja también por la escalera"><span class="lbl-v">2º nivel</span></button>');
+      else if (!fp) listo = false;
+      const b0 = document.getElementById('bElev');
+      if (b0 && !document.getElementById('bN2')) b0.insertAdjacentHTML('afterend', '<button id="bN2" aria-pressed="false" title="Sube al 2º nivel en 1ª persona">2º nivel</button>');
+      for (const id of ['vN2', 'bN2']) { const b = document.getElementById(id); if (b && !b.onclick) b.onclick = irN2; }
+      return listo; };
+    { const t = setInterval(() => { if (ponBotones()) clearInterval(t); }, 500); }
+    setInterval(() => { for (const id of ['vN2', 'bN2']) { const b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', !!enN2); }
+      if (enN2) { const v = document.getElementById('navV'); if (v && v.textContent !== '2º nivel') v.textContent = '2º nivel'; } }, 400);
     const iv = setInterval(() => { if (!(window.__techo && __techo.ok && window.__sala && __sala.ok && window.__trasKit && __scene.getObjectByName('trastienda_ext'))) return; clearInterval(iv);
       Promise.all([fetch('n2/n2_v2_datos.json?v=101').then(r => r.json()), fetch('n2/n2_v2.json?v=101').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
         .then(([d, j]) => { DAT = d; const t = atob(j.glb), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return new Promise((ok, no) => new GLTFLoader().parse(u.buffer, '', ok, no)); })

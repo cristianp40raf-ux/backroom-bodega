@@ -1058,3 +1058,5 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Publicada como versión 130 del artefacto. Respaldo de la base: index_v99_antes_v101.html (fuera del repo).
 - Pendiente / SUPUESTO: pilares este contra el muro (no siguen la línea x −47,8); altura de cielo 3,6 m; desde arriba sin techo se ven las tapas de las oficinas (no el interior); bandejas de rejilla múltiples del pasillo (foto) aún como una sola bandeja; reflejos por sondas del porcelanato no activados; la trastienda dibuja el 2º nivel sobre su cielo (+41 llamadas).
 - QA: trastienda en 4 vistas igual a v99; prueba de caminata (escalera arriba/abajo, puertas, muros) aprobada en simulación de la lógica.
+
+- v101b (versión 131): el botón «2º nivel» quedaba escondido junto al elevador (panel oculto). Ahora está en la barra de vista, al lado de «Desde arriba» y «1ª persona»; entra al pasillo mirando al norte. Probado: el botón se ve, entra en 1ª persona al 2º nivel y la brújula dice «2º nivel».
