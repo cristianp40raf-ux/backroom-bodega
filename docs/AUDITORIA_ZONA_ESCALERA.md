@@ -30,7 +30,8 @@ Sí. Un mismo lugar puede estar definido a la vez por: modelos de Blender (techo
 1. Quitar en el origen: desactivar en el generador las zonas «ascensor» y «escaleras al segundo nivel» (y lo del techo) en vez de ocultar piezas.
 2. Una zona = un dueño: la zona escalera/ascensor la define solo el modelo nuevo de Blender.
 3. Etiqueta de origen en todo objeto creado (`userData.origen`, nombre legible) e inspector (tecla) que muestre al tocar un objeto: nombre, origen y versión.
-4. Construir con un plano dibujado por Cristian: `editores/editor_zona_escalera_ascensor.html`.
+4. Construir con lo que Cristian ya definió (no volver a preguntarlo): escalera pegada a la oficina Gamma; ascensor separado ≥1 m de la escalera en el 1er nivel, junto a un cuarto; puerta del ascensor en la cara norte (hacia panadería/merma) y en el 2º nivel hacia el descanso; en el 2º nivel la escalera llega junto al descanso y el ascensor queda entre la escalera y la sala de reuniones. NUEVO (2026-12-08): respetar la estructura original del ascensor (x −55,9..−52,03 · z 68,19..70,73), cuya sombra está horneada en el piso.
+   (Los editores HTML se trabajan solo en local, nunca en el repo.)
 5. Más adelante (con aprobación): versión de consolidación que elimine bloques muertos.
 
 Inventario completo medido: `docs/inventario_zona_escalera_v101b.json` (347 piezas en la zona, 87 visibles).

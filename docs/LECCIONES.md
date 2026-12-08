@@ -1,0 +1,32 @@
+# Lecciones del proyecto (errores, aciertos y métodos correctos)
+
+Registro pedido por Cristian el 2026-12-08. Leer al empezar cada sesión, junto con la bitácora, la biblioteca de materiales y el skill blender-arte-bodega.
+
+## Errores (no repetir)
+| Fecha | Error | Causa | Regla que lo evita |
+|---|---|---|---|
+| 2026-12-03 | v100: cambié materiales aprobados y aparecieron escaleras y ascensores duplicados; un corte por volumen en shader abrió el cielo de la trastienda | materiales inventados; ocultar por caja aproximada; corte en shader | biblioteca de materiales; quitar por lista; nada de cortes por volumen |
+| 2026-12-04 | v101: los muros blancos nuevos no se veían | reutilicé la instancia «pintura_blanca» de la trastienda, que tiene ajustes propios de su zona | copia fiel de valores y texturas; probar la instancia antes de usarla |
+| 2026-12-04 | v101: el botón «2º nivel» quedó escondido en un panel oculto | no miré la interfaz como la ve Cristian | probar con la interfaz visible, no solo con capturas sin paneles |
+| 2026-12-08 | v101: siguieron 18 narices y 31 barandas de la escalera v58 flotando | busqué piezas viejas por color y medidas; las copias instanciadas no entraron; nunca miré desde la recepción | quitar en el origen (filas del plano del generador); QA desde todos los accesos de la zona |
+| 2026-12-08 | v101: saqué el ascensor de su estructura original; quedó el hueco y la sombra horneada | diseñé por interpretación propia | respetar la estructura existente y la luz horneada; preguntar antes de mover algo estructural |
+| 2026-12-08 | Retiré los muros del pozo y de la caja de la escalera sin reponerlos | no hice un recuento de lo retirado | todo objeto retirado se anota y se repone o se justifica |
+| 2026-12-08 | Subí los editores HTML al repo público | olvidé la regla | los editores se trabajan solo en local (carpeta de Cristian / outputs) |
+| 2026-12-08 | Volví a preguntar por la escalera, que ya estaba resuelta | perdí contexto tras resumir | leer memoria y este archivo antes de preguntar |
+
+## Aciertos (repetir)
+- Revertir a la versión aprobada (v99) antes de rehacer, con respaldo.
+- Biblioteca de materiales única (docs/MATERIALES.md, materiales.json) y aprobación de materiales nuevos antes de construir.
+- Inventario medido en el simulador (headless) antes de tocar una zona; comparación lado a lado con la versión anterior en las mismas vistas.
+- Reconstruir planos de la cáscara con el mismo material y solo las aberturas.
+- Medir rendimiento (llamadas de dibujo, programas) antes y después.
+- Bitácora de cada versión y respaldo de cada publicada.
+
+## Métodos correctos
+1. Antes de tocar una zona: inventario de todo lo que hay en ella y de qué origen viene (modelo del techo, modelo de la trastienda, generador del plano v57–v59, kit v78, lotes v89, bloques posteriores).
+2. Quitar en el origen (dato del plano o del generador), no ocultar encima. Si hay que ocultar, por nombre y con lista escrita de lo retirado y lo repuesto.
+3. Una zona = un solo dueño (un modelo o un bloque).
+4. Respetar la estructura existente y la luz horneada; lo estructural no se mueve sin confirmación.
+5. QA desde cada acceso de la zona y desde arriba; captura ≥1400 px; veredicto en el formato acordado.
+6. Las decisiones ya tomadas por Cristian se leen de la memoria y de la bitácora; no se vuelven a preguntar.
+7. Editores y planos HTML: solo locales.
