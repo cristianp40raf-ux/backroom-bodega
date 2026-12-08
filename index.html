@@ -4869,7 +4869,7 @@ const SALA = { on: true, ok: false, g: null, err: null };
       const puertaG = (o) => { const ax = (o.x1 - o.x0) >= (o.z1 - o.z0), w = ax ? o.x1 - o.x0 : o.z1 - o.z0, cx = (o.x0 + o.x1) / 2, cz = (o.z0 + o.z1) / 2; let [nx, nz] = normal(o);
         if (!nx && !nz) nz = 1; const g = new THREE.Group(); const fx = ax ? cx : (nx > 0 ? o.x1 : o.x0), fz = ax ? (nz > 0 ? o.z1 : o.z0) : cz; g.position.set(fx, 0, fz); g.rotation.y = Math.atan2(nx, nz); G2.add(g); return { g, w, ax, nx, nz, fx, fz }; };
       const cajaG = (g, x0, x1, y0, y1, z0, z1, m) => caja(x0, x1, y0, y1, z0, z1, m, g);
-      for (const o of of('puerta')) { const n = o.n.toLowerCase(); if (/bodega/.test(n)) continue; const { g, w, nx, nz, fx, fz } = puertaG(o); const hw = w / 2;
+      for (const o of of('puerta')) { const n = o.n.toLowerCase(); if (/bodega/.test(n)) continue; if (/ascensor/.test(n)) continue;   /* v102: la puerta del ascensor v59 (metal oscuro, quedaba dentro del pozo) la pone ahora el modelo del 2º nivel */ const { g, w, nx, nz, fx, fz } = puertaG(o); const hw = w / 2;
         if (/vaiv/.test(n)) { /* doble hoja gris oscuro con marco blanco, ventana y zócalo negro (foto) */
           for (const s of [-1, 1]) { const x0 = s < 0 ? -hw + .04 : .02, x1 = s < 0 ? -.02 : hw - .04; cajaG(g, x0, x1, .03, 2.1, .02, .07, mGrisP); cajaG(g, x0 + .03, x1 - .03, .05, .95, .07, .085, mNegro); cajaG(g, x0 + .03, x1 - .03, .05, .95, .005, .02, mNegro);
             const wx = (x0 + x1) / 2; cajaG(g, wx - .12, wx + .12, 1.35, 1.82, .065, .09, mNegro); cajaG(g, wx - .09, wx + .09, 1.39, 1.78, .0, .095, mVid); cajaG(g, (s < 0 ? x1 - .1 : x0 + .1) - .03, (s < 0 ? x1 - .1 : x0 + .1) + .03, 1.12, 1.18, .07, .1, mNegro); }
@@ -4903,7 +4903,8 @@ const SALA = { on: true, ok: false, g: null, err: null };
       { const g = new THREE.Group(); g.position.set(-41.15, 0, ZNE + .12); G2.add(g); for (const s of [-1, 1]) { const x0 = s < 0 ? -.9 : .02, x1 = s < 0 ? -.02 : .9; cajaG(g, x0, x1, .03, 2.1, -.03, .03, mGrisP); cajaG(g, x0 + .03, x1 - .03, .05, .95, .03, .045, mNegro); cajaG(g, (x0 + x1) / 2 - .09, (x0 + x1) / 2 + .09, 1.39, 1.78, -.04, .04, mVid); } }
       /* ---- salas, oficinas, caseta, escalera y ascensor (3 m; el ascensor sube hasta el techo) ---- */
       for (const o of [...of('alcoba'), ...of('zona').filter(q => !/^Recepci/.test(q.n))]) { const n = o.n.toLowerCase();
-        if (/ascensor/.test(n)) { cuarto(o, std('#C9CCCD', .5, .3), { H: HT + 1.2 });
+        if (/ascensor/.test(n)) { continue;   /* v102: el ascensor v59 (pozo, puerta, letrero) ya no se arma: lo reemplaza el modelo del 2º nivel (Cristian 2026-12-08) */
+          cuarto(o, std('#C9CCCD', .5, .3), { H: HT + 1.2 });
           /* v59: en el 2º nivel la puerta del ascensor queda junto a la llegada de la escalera (Cristian) */
           const ES = OB.find(q => /escalera/i.test(q.n) && q.tipo === 'zona'); if (ES && Math.abs(ES.z0 - o.z1) < .25) { const xf = Math.abs(o.x0 - XF) <= Math.abs(o.x1 - XF) ? o.x0 : o.x1, d = xf === o.x0 ? 1 : -1, zf = o.z1, mI = std('#BFC4C7', .2, .9), a0 = xf + d * .12, a1 = xf + d * 1.02, am = (a0 + a1) / 2;
             caja(a0 - d * .1, a1 + d * .1, HC, HC + 2.32, zf, zf + .03, std('#8D9295', .35, .6)); caja(a0, am - d * .005, HC + .02, HC + 2.15, zf + .03, zf + .06, mI); caja(am + d * .005, a1, HC + .02, HC + 2.15, zf + .03, zf + .06, mI);
@@ -4918,6 +4919,8 @@ const SALA = { on: true, ok: false, g: null, err: null };
           const zi1 = sc > 0 ? b1[0] : b1[1], zi2 = sc > 0 ? b2[1] : b2[0];   /* bordes interiores (hacia el ojo de la escalera) */
           const H1 = HC / 2, nr = 9, r = H1 / nr, uL = D - .1 - 1.0, uT = .9, t1 = (uL - .3) / (nr - 1), t2 = (uL - uT) / (nr - 1);
           const mPel = std('#2A2C2F', .8), mHor = std('#E8E8E3', .75), cx = (u0, u1) => [Math.min(X(u0), X(u1)), Math.max(X(u0), X(u1))];
+          /* v102: la escalera en U v58 ya no se arma (dejaba narices y barandas flotando). Solo queda su muro hacia el pasillo de cámaras. */
+          W5.push(caja(...cx(0, .1), 0, HC - .18, b2[0] - .05, b2[1] + .05, mHor)); continue;
           const BRE = L('baranda_esc', std('#F3F3F0', .4, .25)), NAR = L('nariz_esc', std('#E3B81F', .5));
           const bar = (u0, h0, u1, h1, z, s = .034) => { const xa = X(u0), xb2 = X(u1), Lg = Math.hypot(xb2 - xa, h1 - h0); BRE.push([(xa + xb2) / 2, (h0 + h1) / 2, z, 0, Lg + s * .5, s, s, null, 0, Math.atan2(h1 - h0, xb2 - xa)]); };
           const post = (u, y0, y1, z) => BRE.push([X(u), (y0 + y1) / 2, z, 0, .045, y1 - y0, .045]);
@@ -4980,7 +4983,7 @@ const SALA = { on: true, ok: false, g: null, err: null };
           /* 2º nivel: antepecho blanco sobre la caseta y la escalera con ventana alta (fotos) */
           const ES = OB.find(q => /escalera/i.test(q.n) && q.tipo === 'zona'), za = ES ? Math.min(ES.z0, o.z0) : o.z0, zb = ES ? Math.max(ES.z1, o.z1) : o.z1;
           const mVu = mVid.clone(), mAu = mAlu.clone(); W5.push(caja(F(-.1), F(0), HC, HC + 1.5, za, zb, mCas.clone()), caja(F(0), F(.01), HC + .35, HC + 1.25, o.z0 + 1.2, o.z1 - .3, mVu), caja(F(.01), F(.03), HC + .32, HC + .35, o.z0 + 1.17, o.z1 - .27, mAu), caja(F(.01), F(.03), HC + 1.25, HC + 1.28, o.z0 + 1.17, o.z1 - .27, mAu));   /* en la maqueta se cortan como los muros */
-          if (ES) W5.push(caja(F(0), F(.012), HC + .05, HC + .5, ES.z0 + .1, ES.z1 - .1, std('#1C86D8', .55))); }
+          /* v102: sin la franja azul sobre la escalera vieja (v101 la ocultaba por lista; se quita en su origen) */ }
         if (ofiR) { /* v58: ventana corredera de aluminio hacia la recepción (Cristian), 2 hojas desplazadas, alféizar y escritorio dentro */
           const xa = o.x0, a = o.z0 + .5, b = o.z0 + 1.9, m = (a + b) / 2, mAlu = std('#C9CDCF', .35, .7);
           for (const [z0, z1] of [[a - .05, a], [b, b + .05]]) caja(xa - .06, xa + .1, .95, 2.05, z0, z1, mAlu); for (const y of [.975, 2.025]) caja(xa - .06, xa + .1, y - .025, y + .025, a - .05, b + .05, mAlu);
@@ -5607,7 +5610,9 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
       PERSIANA_TELA: { color: '#eceae4', roughness: .9, metalness: 0, rell: .22 },
       MURO_PINTURA_BLANCA: { color: '#e4e2dc', roughness: .9, metalness: 0, rell: .22 },
       PLASTICO_COLOR_ROJO: { color: '#b3261e', roughness: .5, metalness: 0, rell: .15 },
-      PLASTICO_COLOR_BLANCO: { color: '#eeeeea', roughness: .5, metalness: 0, rell: .15 } };
+      PLASTICO_COLOR_BLANCO: { color: '#eeeeea', roughness: .5, metalness: 0, rell: .15 },
+      NARIZ_PELDANO: { color: '#e3b81f', roughness: .5, metalness: 0, rell: .15 },   /* v102: su fuente (escalera v58) ya no existe */
+      GOMA_NEGRA: { color: '#111111', roughness: .9, metalness: 0, rell: 0 } };
     /* id → dónde está la instancia aprobada en la escena (nombre de malla o de material) */
     const FUENTE = { HORMIGON_LOSA: ['cielos_nivel2_3'], CASCARA_MURO: ['cielos_nivel2_8'], HORMIGON_PILAR: ['estructura_2', 'pilar_hormigon'],
       PANEL_FRIGORIFICO: ['kit78_tras_panel', 'tras_panel_camara'], GALVANIZADO_LISO: ['kit78_tras_galv'], BANDEJA_PERFORADA: ['kit78_tras_bandeja'],
@@ -5658,12 +5663,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
       return (MATS[id] = { m, esc });
     }
     /* ---------- 1) limpieza: objetos enteros listados (escalera y ascensor viejos, gráfica azul del ascensor viejo) ---------- */
-    const QUITAR = [ ['#c9cccd', [-55.9, 0, 68.19, -52.03, 8.6, 68.29]], ['#c9cccd', [-55.9, 0, 70.63, -52.03, 8.6, 70.73]], ['#c9cccd', [-55.9, 0, 68.19, -55.8, 8.6, 70.73]],
-      ['#c9cccd', [-52.13, 0, 68.19, -52.03, 8.6, 70.73]], ['#ffffff', [-55.68, 5.41, 70.77, -54.98, 5.59, 70.77]], ['#ffffff', [-52.13, 0, 70.73, -52.03, 3, 73.28]],
-      ['#ffffff', [-55.9, 0, 70.73, -52.03, 3, 70.83]], ['#1c86d8', [-55.91, 3.05, 70.83, -55.9, 3.5, 73.18]], ['#1c86d8', [-55.93, .25, 70.83, -55.91, 2.75, 71.97]],
-      ['#5bb547', [-55.94, .55, 70.95, -55.93, 1.55, 71.23]], ['#f26b2a', [-55.94, .55, 71.28, -55.93, 1.55, 71.56]], ['#f7c51e', [-55.94, .55, 71.61, -55.93, 1.55, 71.89]],
-      ['#ffffff', [-55.94, 1.85, 70.95, -55.93, 2, 71.85]], ['#bfc4c7', [-55.78, .02, 69, -54.1, 5.15, 70.79]], ['#8d9295', [-55.88, 0, 69.01, -53.96, 5.32, 70.76]],
-      ['#e8e8e3', [-55.9, 0, 70.73, -52.13, 2.97, 73.28]], ['#2a2c2f', [-55.9, .14, 70.73, -52.13, 3, 73.28]], ['#1c1d1f', [-56.02, .05, 63.95, -54.62, 4.3, 74.71]] ];
+    const QUITAR = [];   /* v102: la escalera v58 y el ascensor v59 ya no se arman en el generador (se quitaron en su origen) */
     const CAJA_GRIS = [[-52, 2.95, 65.32, -51.88, 7.4, 82.76], [-52, 2.95, 65.32, -38.68, 7.4, 65.44]];   /* muro alto #cdcfcc: se repone en tramos */
     const bbw = new T.Box3(), igual = (b, r, e = .06) => Math.abs(b.min.x - r[0]) < e && Math.abs(b.min.y - r[1]) < e && Math.abs(b.min.z - r[2]) < e && Math.abs(b.max.x - r[3]) < e && Math.abs(b.max.y - r[4]) < e && Math.abs(b.max.z - r[5]) < e;
     const ocultar = (o, por) => { N2.respaldo.push([o, o.visible]); o.visible = false; N2.quitados.push(por + ' · ' + ruta(o).slice(0, 60)); };
@@ -5764,7 +5764,8 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
       if (x >= UX0 && x <= UX1) { if (z >= DZ0) return 1.7; if (z >= ZT) return Math.min(F, 1.7 + RZ * Math.ceil((DZ0 - z) / HU)); return F; }
       if (z >= LZ0 && x >= XL0 && x < UX0) return Math.min(1.7, RZ * Math.ceil((x - XL0) / HU + .001));
       if (z < 69.1) return null; return 0; }
-    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5], [-55.95, -55.8, 70.78, 72.03]];
+    const POZO = [-55.95, -52.03, 68.19, 71.1];   /* v102: pozo del ascensor agrandado a la huella original (planta baja) */
+    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], POZO, [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5], [-55.95, -55.8, 70.78, 72.03]];
     let enN2 = false, hAct = 0;
     const choca = (L, x, z, r = .22) => L.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r);
     window.__n2b = (x, z) => {
@@ -5774,6 +5775,7 @@ float sombraT(vec3 p){ float sy = smoothstep(${hc} - .1, ${hc} + 1.2, p.y), a = 
       if (enN2) { const h = enHu ? F : he; if (h == null) return true; if (Math.abs(h - hAct) > .45) return true;
         if (enHu) return choca(DAT.cols, x, z); return choca(solidosEsc, x, z); }
       const C = window.__cam; if (!C || (C.position.y > 3.2 && hAct < .01)) return undefined;      /* elevador de tijera u otras vistas altas: lógica normal */
+      if (choca([POZO], x, z)) return true;
       if (he == null) return undefined; if (Math.abs(he - hAct) > .45) return true; return choca(solidosEsc, x, z); };
     function entrar(on) { if (on === enN2) return; enN2 = on; N2.enN2 = on; N2.gracia = performance.now() + 1500;   /* la cámara se mueve en el cuadro siguiente */
       const TE = __scene.getObjectByName('techo_ext');

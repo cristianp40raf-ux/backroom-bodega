@@ -16,7 +16,9 @@
       PERSIANA_TELA: { color: '#eceae4', roughness: .9, metalness: 0, rell: .22 },
       MURO_PINTURA_BLANCA: { color: '#e4e2dc', roughness: .9, metalness: 0, rell: .22 },
       PLASTICO_COLOR_ROJO: { color: '#b3261e', roughness: .5, metalness: 0, rell: .15 },
-      PLASTICO_COLOR_BLANCO: { color: '#eeeeea', roughness: .5, metalness: 0, rell: .15 } };
+      PLASTICO_COLOR_BLANCO: { color: '#eeeeea', roughness: .5, metalness: 0, rell: .15 },
+      NARIZ_PELDANO: { color: '#e3b81f', roughness: .5, metalness: 0, rell: .15 },   /* v102: su fuente (escalera v58) ya no existe */
+      GOMA_NEGRA: { color: '#111111', roughness: .9, metalness: 0, rell: 0 } };
     /* id → dónde está la instancia aprobada en la escena (nombre de malla o de material) */
     const FUENTE = { HORMIGON_LOSA: ['cielos_nivel2_3'], CASCARA_MURO: ['cielos_nivel2_8'], HORMIGON_PILAR: ['estructura_2', 'pilar_hormigon'],
       PANEL_FRIGORIFICO: ['kit78_tras_panel', 'tras_panel_camara'], GALVANIZADO_LISO: ['kit78_tras_galv'], BANDEJA_PERFORADA: ['kit78_tras_bandeja'],
@@ -67,12 +69,7 @@
       return (MATS[id] = { m, esc });
     }
     /* ---------- 1) limpieza: objetos enteros listados (escalera y ascensor viejos, gráfica azul del ascensor viejo) ---------- */
-    const QUITAR = [ ['#c9cccd', [-55.9, 0, 68.19, -52.03, 8.6, 68.29]], ['#c9cccd', [-55.9, 0, 70.63, -52.03, 8.6, 70.73]], ['#c9cccd', [-55.9, 0, 68.19, -55.8, 8.6, 70.73]],
-      ['#c9cccd', [-52.13, 0, 68.19, -52.03, 8.6, 70.73]], ['#ffffff', [-55.68, 5.41, 70.77, -54.98, 5.59, 70.77]], ['#ffffff', [-52.13, 0, 70.73, -52.03, 3, 73.28]],
-      ['#ffffff', [-55.9, 0, 70.73, -52.03, 3, 70.83]], ['#1c86d8', [-55.91, 3.05, 70.83, -55.9, 3.5, 73.18]], ['#1c86d8', [-55.93, .25, 70.83, -55.91, 2.75, 71.97]],
-      ['#5bb547', [-55.94, .55, 70.95, -55.93, 1.55, 71.23]], ['#f26b2a', [-55.94, .55, 71.28, -55.93, 1.55, 71.56]], ['#f7c51e', [-55.94, .55, 71.61, -55.93, 1.55, 71.89]],
-      ['#ffffff', [-55.94, 1.85, 70.95, -55.93, 2, 71.85]], ['#bfc4c7', [-55.78, .02, 69, -54.1, 5.15, 70.79]], ['#8d9295', [-55.88, 0, 69.01, -53.96, 5.32, 70.76]],
-      ['#e8e8e3', [-55.9, 0, 70.73, -52.13, 2.97, 73.28]], ['#2a2c2f', [-55.9, .14, 70.73, -52.13, 3, 73.28]], ['#1c1d1f', [-56.02, .05, 63.95, -54.62, 4.3, 74.71]] ];
+    const QUITAR = [];   /* v102: la escalera v58 y el ascensor v59 ya no se arman en el generador (se quitaron en su origen) */
     const CAJA_GRIS = [[-52, 2.95, 65.32, -51.88, 7.4, 82.76], [-52, 2.95, 65.32, -38.68, 7.4, 65.44]];   /* muro alto #cdcfcc: se repone en tramos */
     const bbw = new T.Box3(), igual = (b, r, e = .06) => Math.abs(b.min.x - r[0]) < e && Math.abs(b.min.y - r[1]) < e && Math.abs(b.min.z - r[2]) < e && Math.abs(b.max.x - r[3]) < e && Math.abs(b.max.y - r[4]) < e && Math.abs(b.max.z - r[5]) < e;
     const ocultar = (o, por) => { N2.respaldo.push([o, o.visible]); o.visible = false; N2.quitados.push(por + ' · ' + ruta(o).slice(0, 60)); };
@@ -173,7 +170,8 @@
       if (x >= UX0 && x <= UX1) { if (z >= DZ0) return 1.7; if (z >= ZT) return Math.min(F, 1.7 + RZ * Math.ceil((DZ0 - z) / HU)); return F; }
       if (z >= LZ0 && x >= XL0 && x < UX0) return Math.min(1.7, RZ * Math.ceil((x - XL0) / HU + .001));
       if (z < 69.1) return null; return 0; }
-    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5], [-55.95, -55.8, 70.78, 72.03]];
+    const POZO = [-55.95, -52.03, 68.19, 71.1];   /* v102: pozo del ascensor agrandado a la huella original (planta baja) */
+    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], POZO, [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5], [-55.95, -55.8, 70.78, 72.03]];
     let enN2 = false, hAct = 0;
     const choca = (L, x, z, r = .22) => L.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r);
     window.__n2b = (x, z) => {
@@ -183,6 +181,7 @@
       if (enN2) { const h = enHu ? F : he; if (h == null) return true; if (Math.abs(h - hAct) > .45) return true;
         if (enHu) return choca(DAT.cols, x, z); return choca(solidosEsc, x, z); }
       const C = window.__cam; if (!C || (C.position.y > 3.2 && hAct < .01)) return undefined;      /* elevador de tijera u otras vistas altas: lógica normal */
+      if (choca([POZO], x, z)) return true;
       if (he == null) return undefined; if (Math.abs(he - hAct) > .45) return true; return choca(solidosEsc, x, z); };
     function entrar(on) { if (on === enN2) return; enN2 = on; N2.enN2 = on; N2.gracia = performance.now() + 1500;   /* la cámara se mueve en el cuadro siguiente */
       const TE = __scene.getObjectByName('techo_ext');

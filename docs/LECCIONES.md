@@ -13,6 +13,9 @@ Registro pedido por Cristian el 2026-12-08. Leer al empezar cada sesión, junto 
 | 2026-12-08 | Retiré los muros del pozo y de la caja de la escalera sin reponerlos | no hice un recuento de lo retirado | todo objeto retirado se anota y se repone o se justifica |
 | 2026-12-08 | Subí los editores HTML al repo público | olvidé la regla | los editores se trabajan solo en local (carpeta de Cristian / outputs) |
 | 2026-12-08 | Volví a preguntar por la escalera, que ya estaba resuelta | perdí contexto tras resumir | leer memoria y este archivo antes de preguntar |
+| 2026-12-08 | v102 (detectado en QA, no publicado): al quitar la escalera v58 en su origen, las narices nuevas quedaron magenta | el material «NARIZ_PELDANO» tomaba su instancia de la escalera vieja | al quitar algo, revisar qué materiales lo usan como fuente; cada id debe tener respaldo con los valores de la biblioteca |
+| 2026-12-08 | v102 (QA, no publicado): quedó una puerta metálica oscura del ascensor v59 junto a la nueva | el generador arma las puertas en un ciclo aparte; quitar la zona no quita su puerta | al quitar una zona del plano, buscar también sus puertas, letreros, colisiones y sombreado por zona |
+| 2026-12-08 | v102 (QA, no publicado): al vaciar la lista QUITAR volvió una franja azul alta sobre la escalera | la franja venía de la caseta Gamma, no de la escalera v58; supuse el origen de cada entrada sin comprobarlo | antes de borrar una entrada de una lista de limpieza, comprobar su origen con el inventario (comparar v101b y v102 en la misma zona) |
 
 ## Aciertos (repetir)
 - Revertir a la versión aprobada (v99) antes de rehacer, con respaldo.
@@ -21,6 +24,8 @@ Registro pedido por Cristian el 2026-12-08. Leer al empezar cada sesión, junto 
 - Reconstruir planos de la cáscara con el mismo material y solo las aberturas.
 - Medir rendimiento (llamadas de dibujo, programas) antes y después.
 - Bitácora de cada versión y respaldo de cada publicada.
+- v102: agrandar el pozo a la huella original (x -55,9..-52,03, z 68,19..71,1) sin mover el ascensor aprobado: tapa el hueco y la sombra horneada.
+- v102: quitar la escalera v58 y el ascensor v59 en su origen (2 líneas en el generador): 0 piezas viejas, en vez de 49 flotando.
 
 ## Métodos correctos
 1. Antes de tocar una zona: inventario de todo lo que hay en ella y de qué origen viene (modelo del techo, modelo de la trastienda, generador del plano v57–v59, kit v78, lotes v89, bloques posteriores).

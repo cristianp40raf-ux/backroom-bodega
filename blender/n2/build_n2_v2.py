@@ -289,20 +289,35 @@ box('MURO_PINTURA_BLANCA', AX0, AX0+.15, 0, AT, AZ0, AZ1)
 box('MURO_PINTURA_BLANCA', AX1-.15, AX1, 0, AT, AZ0, AZ1)
 box('MURO_PINTURA_BLANCA', AX0, AX1, 0, AT, AZ1-.15, AZ1)
 box('MURO_PINTURA_BLANCA', AX0, AX1, AT, AT+.15, AZ0, AZ1)
-for base, alto_tramo in ((0.0, F), (F, AT-F)):
-    box('MURO_PINTURA_BLANCA', AX0, DX0, base, base+alto_tramo, AZ0, AZ0+.15)
-    box('MURO_PINTURA_BLANCA', DX1, AX1, base, base+alto_tramo, AZ0, AZ0+.15)
-    box('MURO_PINTURA_BLANCA', DX0, DX1, base+2.1, base+alto_tramo, AZ0, AZ0+.15)
-    box('INOX', DX0, (DX0+DX1)/2-.002, base, base+2.1, AZ0-.03, AZ0+.01)
-    box('INOX', (DX0+DX1)/2+.002, DX1, base, base+2.1, AZ0-.03, AZ0+.01)
-    box('ALUMINIO_NATURAL', DX0-.07, DX1+.07, base+2.1, base+2.18, AZ0-.05, AZ0)
-    for e in (DX0-.07, DX1): box('ALUMINIO_NATURAL', e, e+.07, base, base+2.1, AZ0-.05, AZ0)
-    box('INOX', DX1+.18, DX1+.3, base+1.0, base+1.25, AZ0-.03, AZ0)       # botonera
-    box('NEGRO_MATE', DX1+.215, DX1+.265, base+1.05, base+1.2, AZ0-.035, AZ0-.03)
-# gráfica PrimesMart (turquesa de la marca) en las caras del pozo que dan a la recepción y al paso
-box('PANEL_GRAFICA_PRIME', AX0, AX1, .1, 3.0, AZ1, AZ1+.012)             # cara sur (paso hacia la escalera)
-box('PANEL_GRAFICA_PRIME', AX0-.012, AX0, .1, 3.0, AZ0+.2, AZ1)          # cara oeste (hacia el pasillo de cámaras)
-box('PANEL_GRAFICA_PRIME', AX0, DX0-.12, .1, 2.6, AZ0-.012, AZ0)         # cara norte, junto a la puerta (planta baja)
+# v102 (Cristian 2026-12-08): el ascensor queda donde está; el POZO crece hasta la huella de la estructura original
+# (zona "ascensor" del plano: x -55,9..-52,03, z 68,19..70,73) para tapar el hueco y la sombra horneada en el piso.
+# En planta baja la puerta pasa a la cara norte del pozo (línea original z 68,19); en el 2º nivel sigue en z 69,1 (aprobado).
+PX0, PX1, PZ0, PZ1 = -55.9, -52.03, 68.19, AZ1
+for base, alto_tramo, zf in ((0.0, F-.02, PZ0), (F, AT-F, AZ0)):
+    xa = PX0 if base == 0 else AX0
+    xb = PX1 if base == 0 else AX1
+    box('MURO_PINTURA_BLANCA', xa, DX0, base, base+alto_tramo, zf, zf+.15)
+    box('MURO_PINTURA_BLANCA', DX1, xb, base, base+alto_tramo, zf, zf+.15)
+    box('MURO_PINTURA_BLANCA', DX0, DX1, base+2.1, base+alto_tramo, zf, zf+.15)
+    box('INOX', DX0, (DX0+DX1)/2-.002, base, base+2.1, zf-.03, zf+.01)
+    box('INOX', (DX0+DX1)/2+.002, DX1, base, base+2.1, zf-.03, zf+.01)
+    box('ALUMINIO_NATURAL', DX0-.07, DX1+.07, base+2.1, base+2.18, zf-.05, zf)
+    for e in (DX0-.07, DX1): box('ALUMINIO_NATURAL', e, e+.07, base, base+2.1, zf-.05, zf)
+    box('INOX', DX1+.18, DX1+.3, base+1.0, base+1.25, zf-.03, zf)       # botonera
+    box('NEGRO_MATE', DX1+.215, DX1+.265, base+1.05, base+1.2, zf-.035, zf-.03)
+# resto del pozo en planta baja (hasta bajo la losa del 2º nivel): cara oeste hacia el pasillo, cara este, cara sur y tapa
+box('MURO_PINTURA_BLANCA', PX0, PX0+.15, 0, F-.02, PZ0, AZ0)                     # cara oeste, tramo bajo el 2º nivel
+box('MURO_PINTURA_BLANCA', PX0, PX0+.15, 0, 4.51, AZ0, PZ1)                       # cara oeste, tramo dentro de la caja (empalma con el cierre oeste en 4,5)
+box('MURO_PINTURA_BLANCA', PX1-.15, PX1, 0, F-.02, PZ0, PZ1)                      # cara este (línea original x -52,03)
+box('MURO_PINTURA_BLANCA', PX0, AX0, 0, AT, PZ1-.15, PZ1)                         # cara sur, parte oeste (hasta el techo del pozo)
+box('MURO_PINTURA_BLANCA', AX1, PX1, 0, F-.02, PZ1-.15, PZ1)                      # cara sur, parte este
+box('MURO_PINTURA_BLANCA', PX0, PX1, F-.25, F-.03, PZ0, AZ0+.15)                  # tapa bajo la losa (no asoma al 2º nivel)
+box('MURO_PINTURA_BLANCA', PX0, AX0, AT, AT+.15, AZ0, PZ1)                        # techo del tramo oeste
+# gráfica PrimesMart (turquesa de la marca) en las caras del pozo que dan al paso, al pasillo y a la trastienda
+box('PANEL_GRAFICA_PRIME', PX0+.15, PX1-.15, .1, 3.0, PZ1, PZ1+.012)              # cara sur (paso hacia la escalera)
+box('PANEL_GRAFICA_PRIME', PX0-.012, PX0, .1, 3.0, PZ0+.2, PZ1)                  # cara oeste (hacia el pasillo de cámaras)
+box('PANEL_GRAFICA_PRIME', PX0+.2, DX0-.12, .1, 2.6, PZ0-.012, PZ0)              # cara norte, junto a la puerta (planta baja)
+# (la colisión del pozo en planta baja va en el bloque JS: COLS es solo del 2º nivel)
 
 
 # ======================= CAJA DE LA ESCALERA Y EL ASCENSOR (zona de la recepción; cierra el volumen nuevo) =======================
