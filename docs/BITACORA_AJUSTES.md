@@ -1067,3 +1067,12 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Inventario de la zona (headless): 0 piezas de la escalera v58, 0 del ascensor v59; queda el lote v89 oscuro de las puertas del pasillo (x −56,0..−55,3, hasta 1,8 m), que es legítimo.
 - Publicada como versión 132 del artefacto. Respaldos fuera del repo: index_v101b_antes_v102.html, n2_v2_antes_v102.json, build_n2_v2_antes_v102.py.
 - QA (capturas 1600 px, headless): trastienda hacia el pozo, pasillo, esquina noroeste, paso al pie de la escalera, 2º nivel hacia el ascensor. Nota menor: línea oscura en el borde superior del antepecho de la caseta (≈4,5 m), ya existía en v101.
+
+## v103 (2026-12-10) · zona escalera–Gamma: recortes aprobados (opción 1)
+- Barra flotante: era el pasamanos de la escalera del modelo del techo (cielos_nivel2_6, 16 triángulos en x −55,86..−53,24, z 72,45, 0,88–2,62 m). Se colapsan solo esos triángulos (mismo método que el colgador viejo).
+- Trozo de muro gris junto a la escalera (muro v58 hacia el pasillo, x −55,9..−55,8, z 70,78..72,03, 2,82 m): ya no se arma en el generador; fuera también su colisión.
+- Sobre la escalera y Gamma: fuera el antepecho blanco de 3,0–4,5 m y la ventana alta de la caseta (generador) y el cierre oeste de la caja de la escalera de 4,5–7,25 m (modelo del 2º nivel). Se mantiene el muro entre la escalera y Gamma (opción 1 de Cristian).
+- Gamma: techo propio a 3,0 m (altura de las cámaras), mismo blanco de sus muros (#ECECE8), x −55,9..−52,03, z 73,28..77,86.
+- Pozo: su cara oeste sube hasta su techo (ya no la tapa el cierre oeste).
+- Cielo de la escalera: la tapa plana de la caja (7,25 m) se ve solo en modo 2º nivel (ahí se oculta el techo de la trastienda); desde abajo se ve el techo real con su estructura.
+- Publicada como versión 133 del artefacto. Respaldos fuera del repo: index_v102_antes_v103.html, n2_v2_antes_v103.json, build_n2_v2_antes_v103.py.

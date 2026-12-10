@@ -98,6 +98,7 @@
         v.every(q => Math.abs(q.z - 69.08) < .02 || Math.abs(q.z - 68.92) < .02) && v.every(q => q.x > -59.25 && q.x < -46.35)), 'cascara muros este y sur');
       const c6 = __scene.getObjectByName('cielos_nivel2_6');
       if (c6) colapsar(c6, v => v.every(q => q.x > -53.3 && q.x < -53.2 && q.z > 69 && q.z < 71.5 && q.y > 2.5), 'colgador viejo de la escalera');
+      if (c6) colapsar(c6, v => v.every(q => q.x > -55.9 && q.x < -53.2 && q.z > 72.38 && q.z < 72.52 && q.y > .85 && q.y < 2.65), 'pasamanos de la escalera vieja (barra flotante, v103)');
       /* lo que no es del techo (techo_ext tiene sus grupos que se esconden en el 2º nivel) y queda entero sobre la losa dentro de la huella: fuera */
       const NO = /^(cielos_nivel2_|muros_edificio_|n2v2_|estructura_|cubiertas|luminarias_|red_humeda_)/;
       __scene.traverse(o => { if (!o.isMesh || NO.test(o.name) || /techo_ext|n2v2/.test(ruta(o))) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.visible === false) return;
@@ -171,7 +172,7 @@
       if (z >= LZ0 && x >= XL0 && x < UX0) return Math.min(1.7, RZ * Math.ceil((x - XL0) / HU + .001));
       if (z < 69.1) return null; return 0; }
     const POZO = [-55.95, -52.03, 68.19, 71.1];   /* v102: pozo del ascensor agrandado a la huella original (planta baja) */
-    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], POZO, [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5], [-55.95, -55.8, 70.78, 72.03]];
+    const solidosEsc = [[-53.8, -52.2, 69.1, 71.1], POZO, [-50.0, -49.8, 68.9, 73.4], [-55.95, -49.8, 73.28, 73.5]];   /* v103: sin el muro v58 junto a la escalera */
     let enN2 = false, hAct = 0;
     const choca = (L, x, z, r = .22) => L.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r);
     window.__n2b = (x, z) => {

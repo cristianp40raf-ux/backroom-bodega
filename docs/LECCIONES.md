@@ -25,6 +25,8 @@ Registro pedido por Cristian el 2026-12-08. Leer al empezar cada sesión, junto 
 - Reconstruir planos de la cáscara con el mismo material y solo las aberturas.
 - Medir rendimiento (llamadas de dibujo, programas) antes y después.
 - Bitácora de cada versión y respaldo de cada publicada.
+- v103: para decidir recortes, marcar cada pieza con color y letra sobre una captura del simulador y mostrar vistas previas de cada opción antes de tocar nada (Cristian no entendía las piezas solo por texto).
+- v103: identificar piezas por triángulos dentro de una caja (no por la caja del objeto): así apareció el pasamanos escondido dentro de una pieza grande del techo.
 - v102: agrandar el pozo a la huella original (x -55,9..-52,03, z 68,19..71,1) sin mover el ascensor aprobado: tapa el hueco y la sombra horneada.
 - v102: quitar la escalera v58 y el ascensor v59 en su origen (2 líneas en el generador): 0 piezas viejas, en vez de 49 flotando.
 

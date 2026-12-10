@@ -307,7 +307,7 @@ for base, alto_tramo, zf in ((0.0, F-.02, PZ0), (F, AT-F, AZ0)):
     box('NEGRO_MATE', DX1+.215, DX1+.265, base+1.05, base+1.2, zf-.035, zf-.03)
 # resto del pozo en planta baja (hasta bajo la losa del 2º nivel): cara oeste hacia el pasillo, cara este, cara sur y tapa
 box('MURO_PINTURA_BLANCA', PX0, PX0+.15, 0, F-.02, PZ0, AZ0)                     # cara oeste, tramo bajo el 2º nivel
-box('MURO_PINTURA_BLANCA', PX0, PX0+.15, 0, 4.51, AZ0, PZ1)                       # cara oeste, tramo dentro de la caja (empalma con el cierre oeste en 4,5)
+box('MURO_PINTURA_BLANCA', PX0, PX0+.15, 0, AT+.15, AZ0, PZ1)                    # cara oeste hasta el techo del pozo (v103: ya no hay cierre oeste que la tape)
 box('MURO_PINTURA_BLANCA', PX1-.15, PX1, 0, F-.02, PZ0, PZ1)                      # cara este (línea original x -52,03)
 box('MURO_PINTURA_BLANCA', PX0, AX0, 0, AT, PZ1-.15, PZ1)                         # cara sur, parte oeste (hasta el techo del pozo)
 box('MURO_PINTURA_BLANCA', AX1, PX1, 0, F-.02, PZ1-.15, PZ1)                      # cara sur, parte este
@@ -326,8 +326,8 @@ CT = C+.25                                                     # tapa de la caja
 box('PISO_BALDOSA_GRANITICA', -52.13, UX1+.12, -.02, .005, 69.08, 73.38)        # piso bajo la escalera (mismo de la recepción)
 box('MURO_PINTURA_BLANCA', -52.03, UX1+.12, 0, CT, 73.28, 73.40)               # cierre sur (prolonga el muro norte de Gamma)
 box('MURO_PINTURA_BLANCA', -55.9, -52.03, 3.0, CT, 73.28, 73.40)               # cierre sur sobre la oficina Gamma
-box('MURO_PINTURA_BLANCA', -55.92, -55.80, 4.5, CT, 69.08, 73.40)              # cierre oeste sobre el muro existente (que llega a 4,5)
-box('MURO_PINTURA_BLANCA', -55.92, UX1+.12, CT, CT+.12, 69.08, 73.40)          # tapa
+# v103 (Cristian 2026-12-10): sin cierre oeste: la escalera queda abierta hacia el pasillo de cámaras (se quitó también el antepecho de la caseta)
+# v103: la tapa de la caja pasa a la VISTA (solo se ve en modo 2º nivel, donde el techo de la trastienda se oculta); desde abajo se ve el techo real con su estructura
 # tramo de la viga/muro existente (x -51,94) que cruzaba el 2º nivel y la escalera: se recorta en el sim; aquí su reposición
 # bajo el cielo de la trastienda (z 65,32..69,08, y 2,95..3,2) va en el bloque JS con el MISMO material (no aquí).
 
@@ -419,6 +419,7 @@ for z in range(23, 66, 3): box('GALVANIZADO_LISO', XE+1.95, XE+2.55, YR, YR+.3, 
 for (x, z) in ((XE+5, 25.0), (XE+5, 38.0), (XE+6, 53.0), (XE+5, 65.0)):
     box('PLASTICO_COLOR_BLANCO', x-.5, x+.5, YR, YR+.9, z-.4, z+.4)
     box('NEGRO_MATE', x-.35, x+.35, YR+.9, YR+.905, z-.3, z+.3)
+box('MURO_PINTURA_BLANCA', -55.92, UX1+.12, CT, CT+.12, 69.08, 73.40)          # tapa de la caja de la escalera (v103: solo en modo 2º nivel)
 GEO_VISTA = GEO
 GEO = GEO_INT
 
