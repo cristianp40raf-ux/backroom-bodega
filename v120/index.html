@@ -248,7 +248,7 @@ window.__three114 = { rev: THREE.REVISION };
    El transcodificador va como archivo propio (k113/): el visor de claude.ai bloquea fetch al CDN.
    Techo: solo las texturas interiores (bandejas, deck, tragaluz, estructura, muros del edificio) van en KTX2; exterior y 2º nivel siguen en WebP
    porque el artefacto tiene un tope de 256 MiB. Los GLB WebP de v112 (techo_*, tras_*) quedan en el repo y en el artefacto de referencia v112 para la prueba A/B. */
-window.__KTX = true;
+window.__KTX = !/github\.io$/.test(location.hostname); window.__KTXlm = true;   /* copia GitHub: en Pages usa los GLB WebP (techo_0-3, tras_0-1) porque los KTX2 grandes no se pudieron exportar del artefacto; lightmaps KTX2 donde existan */
 window.__ktx2L = () => window.__ktx2Lc || (window.__ktx2Lc = new KTX2Loader().setTranscoderPath('./k114/').detectSupport(window.__ren));
 { const _gp = GLTFLoader.prototype.parse; GLTFLoader.prototype.parse = function (...a) { if (window.__KTX && !this.ktx2Loader && window.__ren) this.setKTX2Loader(window.__ktx2L()); return _gp.apply(this, a); }; }
 window.__ktx2C = {};

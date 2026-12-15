@@ -26,7 +26,7 @@ impactan la operación y servir de entrenamiento; a futuro, portafolio y demos p
 |---|---|---|
 | Visor claude.ai (artefacto) | Siempre JSON base64 | `window.__glbPartes` devuelve null fuera de `*.github.io`. |
 | GitHub Pages raíz (v103) | Binario `partes_v90.json` + `.bin`; si falla, JSON | Más rápido; en v103 hubo 6 texturas que fallaban al decodificar en paralelo. |
-| GitHub Pages `/v120/` | JSON (no hay `partes_v90.json` en la carpeta → cae al JSON) | Así se reproduce el camino del visor. No copiar los `.bin` viejos a `/v120/`: cargarían modelos de v90. |
+| GitHub Pages `/v120/` | JSON, modo WebP (`__KTX` falso en github.io) | Los GLB KTX2 grandes no se pudieron exportar del artefacto; ver `v120/LEEME.md`. No copiar los `.bin` viejos a `/v120/`: cargarían modelos de v90. |
 - v108: cada archivo se pide con huella de contenido `?v=<sha256[:10]>` (`window.__DV`, `__v()`), para que el caché no sirva datos viejos.
 - v108: el 2º nivel espera `__trasKit.ok || __trasKit.err` (antes esperaba solo el inicio de la carga y a veces faltaba la bandeja del tablero).
 
