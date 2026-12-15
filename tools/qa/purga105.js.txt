@@ -1,0 +1,46 @@
+<script type="module">
+/* ---- v105: purga de lo que nunca se dibuja (copia de trabajo, 2026-12-10; corrige v104).
+   Los bloques v53–v103 «quitaban» piezas viejas ocultándolas (visible=false o material invisible), aplastándolas a un punto
+   o dejando instancias en escala 0: seguían en memoria y algunas seguían pidiendo llamadas de dibujo.
+   v105: los «retirados» se reconocen por regla, no por lista: su material fue reemplazado por uno invisible (INV de v75, INV86 de v78–v86),
+   así que ya no pueden volver a verse. Lo oculto solo con visible=false NO se toca (v104 lo quitaba y ahí hay piezas que se muestran
+   después: el pallet en las horquillas de la grúa, marcadores de selección). Aplastadas y grupos sin instancias: por firma medida en v103.
+   Para volver atrás: borrar este bloque. Resultado en window.__purga105. ---- */
+(() => {
+  const K = __KEYS__;
+  const R = window.__purga105 = { ok: false, esperados: {}, quitados: { retirado: 0, colapsado: 0, sin_instancias: 0 }, saltados: 0, tri: 0, geom: 0, mat: 0, tex: 0, ms: 0 };
+  for (const t in K) R.esperados[t] = K[t].length;
+  const listo = () => { try { return !!(window.__scene && window.__sala && __sala.ok && window.__techo && (__techo.ok || __techo.err) && window.__trasKit && (__trasKit.ok || __trasKit.err)
+    && window.__calles && (__calles.ok || __calles.err) && window.__noche && (__noche.ok || __noche.err) && window.__n2 && (__n2.ok || __n2.err) && !document.getElementById('carga95')); } catch (e) { return false; } };
+  const t0 = performance.now();
+  const iv = setInterval(() => { if (!listo()) { if (performance.now() - t0 > 300000) { clearInterval(iv); R.err = 'tiempo agotado'; } return; } clearInterval(iv); setTimeout(purgar, 8000); }, 1000);
+  function purgar() { try {
+    const ta = performance.now(), S = window.__scene; S.updateMatrixWorld(true);
+    const key = o => { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(new o.position.constructor()).applyMatrix4(o.matrixWorld);
+      const P = g.attributes.position; return (o.parent && o.parent.name || '') + '/' + o.name + '|' + (P ? P.count : 0) + '|' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ',' + c.z.toFixed(1); };
+    const mats = o => o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    const visible = o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return mats(o).some(m => m && m.visible !== false); };
+    const tri = o => { const g = o.geometry, P = g.attributes.position; return P ? ((g.index ? g.index.count : P.count) / 3) | 0 : 0; };
+    const colapsada = o => { const g = o.geometry, P = g.attributes.position; if (!P || P.isInterleavedBufferAttribute) return false; const a = P.array, st = P.itemSize, I = g.index ? g.index.array : null, n = tri(o);
+      for (let t = 0; t < n; t++) { const i0 = (I ? I[t * 3] : t * 3) * st, i1 = (I ? I[t * 3 + 1] : t * 3 + 1) * st, i2 = (I ? I[t * 3 + 2] : t * 3 + 2) * st;
+        const ux = a[i1] - a[i0], uy = a[i1 + 1] - a[i0 + 1], uz = a[i1 + 2] - a[i0 + 2], vx = a[i2] - a[i0], vy = a[i2 + 1] - a[i0 + 1], vz = a[i2 + 2] - a[i0 + 2];
+        const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx; if (cx * cx + cy * cy + cz * cz >= 1e-14) return false; } return n > 0; };
+    const sinInst = o => { const e = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const b = i * 16; if (e[b] * e[b] + e[b + 1] * e[b + 1] + e[b + 2] * e[b + 2] > 1e-10) return false; } return true; };
+    const cuenta = new Map(); for (const t in K) for (const k of K[t]) cuenta.set(t + '|' + k, (cuenta.get(t + '|' + k) || 0) + 1);
+    const quitar = [];
+    S.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints || o.isSprite) || !o.geometry) return; const k = key(o); let t = null;
+      const ms = mats(o); if (ms.length && ms.every(m => m && m.isMeshBasicMaterial && m.visible === false)) t = 'retirado';
+      else if (cuenta.get('colapsado|' + k) && o.isMesh && !o.isInstancedMesh && colapsada(o)) t = 'colapsado';
+      else if (cuenta.get('sin_instancias|' + k) && o.isInstancedMesh && sinInst(o)) t = 'sin_instancias';
+      if (!t) return; if (o.children.length) { R.saltados++; return; } if (t !== 'retirado') cuenta.set(t + '|' + k, cuenta.get(t + '|' + k) - 1); quitar.push([o, t]); });
+    for (const [o, t] of quitar) { R.tri += tri(o) * (o.isInstancedMesh ? Math.max(1, o.count) : 1); o.removeFromParent(); R.quitados[t]++; }
+    const gU = new Set(), mU = new Set(), tU = new Set(), addT = v => { if (v && v.isTexture) tU.add(v); };
+    addT(S.background); addT(S.environment);
+    S.traverse(o => { if (o.geometry) gU.add(o.geometry); for (const m of mats(o)) { if (!m) continue; mU.add(m); for (const v of Object.values(m)) addT(v); if (m.uniforms) for (const u of Object.values(m.uniforms)) addT(u && u.value); } });
+    for (const [o] of quitar) { if (!gU.has(o.geometry)) { o.geometry.dispose(); gU.add(o.geometry); R.geom++; }
+      for (const m of mats(o)) { if (!m || mU.has(m)) continue; mU.add(m); for (const v of Object.values(m)) if (v && v.isTexture && !tU.has(v)) { v.dispose(); tU.add(v); R.tex++; } m.dispose(); R.mat++; } }
+    R.noEncontrados = [...cuenta.values()].reduce((a, b) => a + Math.max(0, b), 0);
+    R.ms = Math.round(performance.now() - ta); R.ok = true; console.info('[v105] purga', JSON.stringify(R));
+  } catch (e) { R.err = String(e && e.message || e); console.warn('[v105] purga falló', e); } }
+})();
+</script>

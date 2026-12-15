@@ -38,3 +38,15 @@ Registro pedido por Cristian el 2026-12-08. Leer al empezar cada sesión, junto 
 5. QA desde cada acceso de la zona y desde arriba; captura ≥1400 px; veredicto en el formato acordado.
 6. Las decisiones ya tomadas por Cristian se leen de la memoria y de la bitácora; no se vuelven a preguntar.
 7. Editores y planos HTML: solo locales.
+
+## Lecciones v104–v120 (2026-12-10 → 2026-12-15)
+| Error | Causa | Regla |
+|---|---|---|
+| v104 borró piezas que se muestran después (pallet en horquillas, marcadores, árboles) | traté `visible=false` como basura | borrar solo lo que tiene material invisible (INV); lo oculto puede volver a mostrarse |
+| Auditoría: «636 materiales redundantes» | conté sin comparar programa + uniforms | medir con firma completa: eran 20 fusionables |
+| Propuse unir geometría que ya se unía | conté mallas antes de los 50 s de lote89 | medir después de que terminen los lotes |
+| «La escena cambia con la velocidad de internet» | supuesto sin medir | comparar el grafo de escena de ambos caminos de carga |
+| El reflejo del piso se perdía con la luz horneada | clonaba `userData.matRT` (material original sin mejoras) | clonar el material vigente en escena |
+| Tonos distintos de vigas/cielo entre zonas (v115–v119) | cada zona horneada aparte con su luz y exposición, piezas cortadas en el borde | hornear todo el local en una pasada con la misma exposición, o no hornear |
+| Dos pruebas sin pantalla en paralelo se cayeron | memoria | correr de a una |
+- Aciertos: A/B de FPS en la misma sesión alternando corridas; KTX2 con prueba PSNR/SSIM por textura; transcodificador como archivo propio del artefacto (el CDN está bloqueado en el visor).

@@ -1,0 +1,13 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+async def main(root, outp, port):
+    p,b,pg,logs,fails,tr = await open_page(root, port)
+    print('listo en', round(tr), 's', flush=True)
+    await asyncio.sleep(25)
+    inv = await pg.evaluate(open('/home/claude/work/tools/inventory2.js').read())
+    info = await pg.evaluate("() => { const r=window.__ren||null; return r? {calls:r.info.render.calls, tri:r.info.render.triangles, geo:r.info.memory.geometries, tex:r.info.memory.textures, prog:(r.info.programs||[]).length} : null }")
+    json.dump({'inv':inv,'info':info,'t_ready':tr,'fails':fails,'logs':logs[-300:]}, open(outp,'w'))
+    await pg.screenshot(path=outp.replace('.json','.png'))
+    await b.close(); await p.stop()
+asyncio.run(main(sys.argv[1], sys.argv[2], int(sys.argv[3])))

@@ -1,0 +1,31 @@
+import asyncio, json, sys, time, threading, functools, os
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from playwright.async_api import async_playwright
+
+class Q(SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+def serve(root, port):
+    h=functools.partial(Q, directory=root)
+    s=ThreadingHTTPServer(('127.0.0.1',port),h); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+
+READY = """() => { try { return !!(window.__sala&&__sala.ok && window.__techo&&(__techo.ok||__techo.err) && window.__trasKit&&(__trasKit.ok||__trasKit.err) && window.__calles&&(__calles.ok||__calles.err) && window.__noche&&(__noche.ok||__noche.err) && !document.getElementById('carga95')); } catch(e){ return false; } }"""
+
+async def open_page(root, port=8765, w=1440, h=900, timeout=900):
+    serve(root, port)
+    p = await async_playwright().start()
+    b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True,
+        args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-sandbox','--js-flags=--max-old-space-size=6000'])
+    pg = await b.new_page(viewport={'width':w,'height':h})
+    logs=[]
+    pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))
+    pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
+    fails=[]
+    pg.on('requestfailed', lambda r: fails.append(r.url))
+    pg.on('response', lambda r: fails.append(f'{r.status} {r.url}') if r.status>=400 else None)
+    t0=time.time()
+    await pg.goto(f'http://127.0.0.1:{port}/index.html', timeout=120000)
+    while time.time()-t0 < timeout:
+        if await pg.evaluate(READY): break
+        await asyncio.sleep(3)
+    t_ready=time.time()-t0
+    return p,b,pg,logs,fails,t_ready

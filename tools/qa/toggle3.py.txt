@@ -1,0 +1,42 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+SNAP = """() => { const S=window.__scene; S.updateMatrixWorld(true); const vis=[], inst={}; const key=o=>{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const c=g.boundingBox.getCenter(new o.position.constructor()).applyMatrix4(o.matrixWorld);const P=g.attributes.position;return (o.parent&&o.parent.name||'')+'/'+o.name+'|'+(P?P.count:0)+'|'+c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.z.toFixed(1);};
+ const eff=o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent;}return true;};
+ S.traverse(o=>{ if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite))return; const ms=Array.isArray(o.material)?o.material:[o.material];
+   if(!eff(o)||!ms.some(m=>m&&m.visible!==false))return; vis.push(key(o));
+   if(o.isInstancedMesh){let n=0;const e=o.instanceMatrix.array;for(let i=0;i<o.count;i++){const b=i*16;if(e[b]*e[b]+e[b+1]*e[b+1]+e[b+2]*e[b+2]>1e-10)n++;}inst[key(o)]=n;} });
+ return {vis,inst}; }"""
+BTN = """() => [...document.querySelectorAll('button,[role=button],input[type=checkbox],select')].map((b,i)=>{b.dataset.qa=i; const r=b.getBoundingClientRect(); return {i, tag:b.tagName, id:b.id, t:(b.innerText||b.title||b.getAttribute('aria-label')||b.name||'').trim().slice(0,40), shown: r.width>0&&r.height>0 && getComputedStyle(b).visibility!=='hidden'}})"""
+async def main(root, outp, port):
+    p,b,pg,logs,fails,tr = await open_page(root, port)
+    await asyncio.sleep(15)
+    union_vis=set(); inst_max={}; states=[]
+    async def snap(label):
+        s=await pg.evaluate(SNAP); union_vis.update(s['vis'])
+        for k,v in s['inst'].items(): inst_max[k]=max(inst_max.get(k,0),v)
+        states.append((label,len(s['vis'])))
+    inv = await pg.evaluate(open('/home/claude/work/tools/inventory2.js').read())
+    json.dump(inv, open(outp.replace('.json','_inv.json'),'w'))
+    await snap('inicio')
+    btns=await pg.evaluate(BTN)
+    json.dump(btns, open(outp.replace('.json','_btns.json'),'w'), ensure_ascii=False)
+    skip=('bench','Grabar','grabar','Exportar','Descargar','Medir','Reiniciar','reiniciar','Copiar','Pantalla completa')
+    sel={2:2,3:2,4:2,22:1,23:1,24:1,25:1,26:1,27:1,53:4,54:2,57:2,58:2,59:4,60:2,61:2,63:2,64:2,81:1,82:1,83:1,84:1,85:1,86:1,87:1,88:1,90:1,91:1,92:1,93:1,28:1,29:1,30:2,28:1}
+    order=[28,29,30,30,31,37,37,38,38,64,64,63,63,2,2,3,3,4,4,53,53,53,53,59,59,59,59,60,60,61,61,54,54,30,30,29,57,57,58,58,28,22,23,24,25,26,27,81,82,83,84,85,86,87,88,90,91,92,93]
+    for i in order:
+        bt=btns[i]
+        for k in range(1):
+            try:
+                await pg.evaluate(f"() => {{ const e=document.querySelector('[data-qa=\"{bt['i']}\"]'); if(e) e.click(); }}")
+                await asyncio.sleep(2.5); await snap(f"{bt['t']}#{k}")
+            except Exception as e: states.append((bt['t'],'ERR '+str(e)[:80]))
+    # first-person walk through zones via __fp if available
+    for (x,z) in [(10,5),(30,10),(-5,5),(-30,40),(-54,70),(0,60),(20,40),(-20,20)]:
+        try:
+            await pg.evaluate(f"() => {{ const b=[...document.querySelectorAll('button')].find(b=>/1. persona/.test(b.innerText)); b&&b.click(); window.__fp&&__fp({x},{z},0,0); }}")
+            await asyncio.sleep(3); await snap(f'fp {x},{z}')
+        except Exception as e: pass
+    json.dump({'union':sorted(union_vis),'inst_max':inst_max,'states':states}, open(outp,'w'))
+    await b.close(); await p.stop()
+asyncio.run(main(sys.argv[1], sys.argv[2], int(sys.argv[3])))

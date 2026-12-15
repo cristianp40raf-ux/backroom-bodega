@@ -1,0 +1,40 @@
+import asyncio, json, sys, time, base64
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+JS = r"""
+async (cfg) => {
+  const S=__scene, R=__ren, THREE_V=S.position.constructor; S.updateMatrixWorld(true);
+  const key=o=>{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE_V()).applyMatrix4(o.matrixWorld);const P=g.attributes.position;return (o.parent&&o.parent.name||'')+'/'+o.name+'|'+(P?P.count:0)+'|'+c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.z.toFixed(1);};
+  const vis=o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent;}return true;};
+  const objs=[]; S.traverse(o=>{ if(o.isMesh&&!o.isInstancedMesh&&vis(o)&&key(o)===cfg.key) objs.push(o); });
+  if(objs.length<2) return {err:'no encontrado '+objs.length};
+  const Cam=__cam.constructor; const cam=new Cam(cfg.fov||50, cfg.w/cfg.h, .05, 400);
+  const c=new THREE_V(); objs[0].geometry.boundingBox.getCenter(c).applyMatrix4(objs[0].matrixWorld);
+  cam.position.set(c.x+cfg.off[0], c.y+cfg.off[1], c.z+cfg.off[2]); cam.lookAt(c); cam.updateMatrixWorld();
+  const out={info:objs.map(o=>({mat:(o.material.name||o.material.type)+' #'+(o.material.color?o.material.color.getHexString():''), transp:o.material.transparent, op:o.material.opacity, depthWrite:o.material.depthWrite})), imgs:{}};
+  const snap=(nm)=>{ R.render(S,cam); out.imgs[nm]=R.domElement.toDataURL('image/jpeg',.9); };
+  snap('actual');
+  objs[1].visible=false; snap('sin_2'); objs[1].visible=true;
+  objs[0].visible=false; snap('sin_1'); objs[0].visible=true;
+  return out;
+}"""
+async def main(cases):
+    p,b,pg,logs,fails,tr = await open_page('/home/claude/work/copy', 8792, w=1440, h=900)
+    t1=time.time()
+    while time.time()-t1<120:
+        if await pg.evaluate("() => !!(window.__purga105 && (__purga105.ok||__purga105.err))"): break
+        await asyncio.sleep(2)
+    await pg.evaluate("() => { const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='❚❚'); b&&b.click(); }")
+    await asyncio.sleep(2)
+    res={}
+    for nm,cfg in cases.items():
+        cfg.update({'w':1440,'h':900})
+        r=await pg.evaluate(JS, cfg)
+        if 'imgs' in r:
+            for k,v in r['imgs'].items(): open(f'/home/claude/work/shots/{nm}_{k}.jpg','wb').write(base64.b64decode(v.split(',')[1]))
+            r.pop('imgs')
+        res[nm]=r
+    json.dump(res,open('/home/claude/work/shots/info.json','w'),indent=1)
+    await b.close(); await p.stop()
+cases=json.loads(sys.argv[1])
+asyncio.run(main(cases))

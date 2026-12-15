@@ -1,0 +1,32 @@
+<script type="module">
+/* ---- v106: piezas retiradas a pedido de Cristian (2026-12-10), sobre capturas lado a lado:
+   1) letrero azul con cara blanca en recepción (x −55,91, y 2,61, z 76,48), completo;
+   2) cartel de precio «$9.990» de la sala (x −19,75, z 11,83): sus dos caras y sus dos postes rojos;
+   3) letrero CARBÓN de arriba (y 3,0; z 13,79), que estaba repetido dos veces en el mismo lugar.
+   No se tocan los dos paneles blancos de recepción (x −56,45 / −56,55): son las dos mitades de un muro, no cajas.
+   Cada pieza se busca por padre, vértices, centro y tamaño exactos (±2 cm). Resultado en window.__retiros106. Para volver atrás: borrar este bloque. ---- */
+(() => {
+  const PIEZAS = [
+    ['letrero_azul', 'trastienda_ext', 24, [-55.91, 2.61, 76.48], [0.01, 0.22, 0.5]],
+    ['letrero_azul_cara', 'trastienda_ext', 24, [-55.91, 2.61, 76.48], [0, 0.1, 0.38]],
+    ['precio_9990_a', 'Group', 4, [-19.75, 2.45, 11.83], [1.15, 0.58, 0]],
+    ['precio_9990_b', 'Group', 4, [-19.75, 2.45, 11.82], [1.15, 0.58, 0]],
+    ['carbon_alto_a', 'Group', 4, [-4.33, 3.0, 13.79], [1.3, 0.33, 0]],
+    ['carbon_alto_b', 'Group', 4, [-4.33, 3.0, 13.78], [1.3, 0.33, 0]]];
+  const POSTES = [[-20.301, 2, 11.822], [-19.201, 2, 11.822]];
+  const R = window.__retiros106 = { ok: false, quitados: [], postes: 0, faltan: [] };
+  const iv = setInterval(() => { const P = window.__purga105; if (!P || !(P.ok || P.err)) return; clearInterval(iv); try {
+    const S = window.__scene; S.updateMatrixWorld(true); const V = S.position.constructor, c = new V(), s = new V(), cerca = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= .02);
+    const hallados = new Map();
+    S.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.parent) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld); bb.getCenter(c); bb.getSize(s);
+      for (const [id, padre, n, cc, ss] of PIEZAS) if (!hallados.has(id) && (o.parent.name || o.parent.type) === padre && g.attributes.position.count === n && cerca([c.x, c.y, c.z], cc) && cerca([s.x, s.y, s.z], ss)) { hallados.set(id, o); break; } });
+    for (const [id] of PIEZAS) { const o = hallados.get(id); if (!o) { R.faltan.push(id); continue; } o.removeFromParent(); o.geometry.dispose(); R.quitados.push(id); }
+    const poste = S.getObjectByName('cartel_poste');
+    if (poste && poste.isInstancedMesh) { const M = new (window.__cam.matrixWorld.constructor)(), p = new V(), quedan = [];
+      for (let i = 0; i < poste.count; i++) { poste.getMatrixAt(i, M); p.setFromMatrixPosition(M).applyMatrix4(poste.matrixWorld); if (POSTES.some(q => cerca([p.x, p.y, p.z], q))) R.postes++; else quedan.push(M.clone()); }
+      quedan.forEach((m, i) => poste.setMatrixAt(i, m)); poste.count = quedan.length; poste.instanceMatrix.needsUpdate = true; }
+    if (R.postes !== 2) R.faltan.push('postes ' + R.postes + '/2');
+    R.ok = true; console.info('[v106] retiros', JSON.stringify(R));
+  } catch (e) { R.err = String(e && e.message || e); console.warn('[v106] retiros fallaron', e); } }, 1000);
+})();
+</script>

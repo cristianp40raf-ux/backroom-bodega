@@ -1,0 +1,33 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+INFO="() => { const r=window.__ren; r.render(window.__scene, window.__cam); return {calls:r.info.render.calls, tri:r.info.render.triangles, geo:r.info.memory.geometries, tex:r.info.memory.textures, prog:(r.info.programs||[]).length} }"
+async def main(root, tag, port):
+    p,b,pg,logs,fails,tr = await open_page(root, port)
+    t1=time.time()
+    while time.time()-t1<120:
+        if await pg.evaluate("() => !!(window.__n2 && (__n2.ok||__n2.err))"): break
+        await asyncio.sleep(2)
+    await asyncio.sleep(14)
+    out={'orden':await pg.evaluate('() => window.__ordenGLB ? __ordenGLB.t : null'),'purga':None,'mem':await pg.evaluate('() => performance.memory ? Math.round(performance.memory.usedJSHeapSize/1e6) : null'),'t_ready':tr,'purga':await pg.evaluate("() => window.__purga104||null"),'fails':fails}
+    await pg.evaluate("() => { const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='❚❚'); b&&b.click(); }")
+    await asyncio.sleep(2)
+    shots=[]
+    async def shot(name):
+        await asyncio.sleep(3); await pg.screenshot(path=f'/home/claude/work/qa/{tag}_{name}.png', timeout=180000); out[name]=await pg.evaluate(INFO); shots.append(name)
+    await shot('1_arriba')
+    await pg.evaluate("() => document.querySelector('[data-qa]')||0")
+    await pg.evaluate("() => { const b=[...document.querySelectorAll('button')].find(b=>/Pone o quita el techo/.test(b.title||b.innerText||b.getAttribute('aria-label')||'')); b&&b.click(); }")
+    await shot('2_techo')
+    await pg.evaluate("() => { const b=[...document.querySelectorAll('button')].find(b=>/Pone o quita el techo/.test(b.title||b.innerText||b.getAttribute('aria-label')||'')); b&&b.click(); }")
+    for nm,(x,z,yw,pt) in {'3_bodega':(-5,33,0,0),'4_bodega_b':(20,50,1.57,0),'5_trastienda':(-54,60,0,0),'6_recepcion':(-54,74,3.14,0),'7_patio':(-65,40,1.57,0)}.items():
+        await pg.evaluate(f"() => {{ const b=[...document.querySelectorAll('button')].find(b=>/1. persona/.test(b.innerText)); b&&b.click(); }}")
+        await asyncio.sleep(1)
+        await pg.evaluate(f"() => window.__fp({x},{z},{yw},{pt})")
+        await shot(nm)
+    await pg.evaluate("() => { const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='2º nivel'); b&&b.click(); }")
+    await shot('8_nivel2')
+    out['logs']=[l for l in logs if 'v104' in l or 'error' in l.lower()][:40]
+    json.dump(out, open(f'/home/claude/work/qa/{tag}.json','w'), ensure_ascii=False, indent=0)
+    await b.close(); await p.stop()
+asyncio.run(main(sys.argv[1], sys.argv[2], int(sys.argv[3])))

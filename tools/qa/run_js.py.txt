@@ -1,0 +1,14 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+async def main(root, js, outp, port, extra_wait):
+    p,b,pg,logs,fails,tr = await open_page(root, port)
+    t1=time.time()
+    while time.time()-t1<120:
+        if await pg.evaluate("() => !!(window.__retiros106 && (__retiros106.ok||__retiros106.err))"): break
+        await asyncio.sleep(2)
+    await asyncio.sleep(extra_wait)
+    r = await pg.evaluate(open(js).read())
+    json.dump(r, open(outp,'w'), ensure_ascii=False, indent=1)
+    await b.close(); await p.stop()
+asyncio.run(main(sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])))

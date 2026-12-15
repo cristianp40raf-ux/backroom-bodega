@@ -1,0 +1,15 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+async def main():
+    p,b,pg,logs,fails,tr = await open_page('/home/claude/work/copy', 8815)
+    t0=time.time()
+    cnt = "() => { const r={}; const S=__scene; for (const n of ['trastienda_ext','vehiculos_ext','sala','Scene']) { const G=n==='Scene'?null:S.getObjectByName(n); let c=0; (G||{traverse:f=>S.children.filter(x=>!x.name||x.name==='Scene').forEach(x=>x.traverse(f))}).traverse(o=>{ if(o.isMesh){ let v=true,q=o; while(q){ if(!q.visible) v=false; q=q.parent;} if(v) c++; } }); r[n]=c; } r.l89=window.__trasKit&&__trasKit.l89; r.t=Math.round(performance.now()/1000); return r; }"
+    out=[]
+    while time.time()-t0<200:
+        out.append(await pg.evaluate(cnt)); await asyncio.sleep(15)
+        if out[-1].get('l89'): 
+            out.append(await pg.evaluate(cnt)); break
+    print(json.dumps(out))
+    await b.close(); await p.stop()
+asyncio.run(main())

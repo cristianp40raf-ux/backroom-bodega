@@ -1,0 +1,25 @@
+"""v108: cada archivo de datos se pide con ?v=<huella de su contenido>. Correr antes de cada publicación: python3 versionar.py <carpeta>"""
+import sys, os, re, json, hashlib
+d = sys.argv[1]; p = os.path.join(d, 'index.html'); s = open(p, encoding='utf-8').read()
+rep = [("'ao_piso.json?v=93'", "__v('ao_piso.json')"), ("'ao_piso_v97.webp?v=97'", "__v('ao_piso_v97.webp')"), ("'calles.json?v=80'", "__v('calles.json')"),
+       ("'cielo_c34_c.webp?v=94'", "__v('cielo_c34_c.webp')"), ("'cielo_c34_n.webp?v=94'", "__v('cielo_c34_n.webp')"), ("'n2/n2_v2.json?v=101'", "__v('n2/n2_v2.json')"),
+       ("'n2/n2_v2_datos.json?v=101'", "__v('n2/n2_v2_datos.json')"), ("'techo_0.json?v=85'", "__v('techo_0.json')"), ("'tras_0.json?v=85'", "__v('tras_0.json')"),
+       ("'tubos_v97.json?v=97'", "__v('tubos_v97.json')"), ("'bodega_datos.json'", "__v('bodega_datos.json')"), ("'sala_datos.json'", "__v('sala_datos.json')"),
+       ("'luz_piso.webp'", "__v('luz_piso.webp')"), ("'panel_limpio.webp'", "__v('panel_limpio.webp')"), ("'piso_c_t39.webp'", "__v('piso_c_t39.webp')"),
+       ("'piso_n_t39.webp'", "__v('piso_n_t39.webp')"), ("'piso_r_t39.webp'", "__v('piso_r_t39.webp')"),
+       ("'techo_' + (k + 1) + '.json?v=85'", "__v('techo_' + (k + 1) + '.json')"), ("'tras_' + (k + 1) + '.json?v=85'", "__v('tras_' + (k + 1) + '.json')"),
+       ("fetch(`pj_datos_${i}.json`)", "fetch(__v(`pj_datos_${i}.json`))"), ("fetch('veh/' + nm + '.json')", "fetch(__v('veh/' + nm + '.json'))"),
+       ("'n2/' + f + '.webp?v=101'", "__v('n2/' + f + '.webp')"), ("fetch(nm+'?v=80')", "fetch(__v(nm))")]
+for a, b in rep:
+    n = s.count(a)
+    if n == 0 and s.count(b): continue
+    assert n == 1, (a, n); s = s.replace(a, b)
+dv = {}
+for root, _, fs in os.walk(d):
+    for f in fs:
+        if f == 'index.html' or not re.search(r'\.(json|webp)$', f): continue
+        rel = os.path.relpath(os.path.join(root, f), d).replace(os.sep, '/')
+        dv[rel] = hashlib.sha256(open(os.path.join(root, f), 'rb').read()).hexdigest()[:10]
+blk = '<script id="dv108">/* v108: huella del contenido de cada archivo de datos (la genera tools/versionar.py al publicar). Con caché activa, un archivo cambiado trae otra huella y el navegador lo baja de nuevo; uno igual sale de la caché. */\nwindow.__DV=' + json.dumps(dv, separators=(',', ':')) + ';window.__v=f=>f+\'?v=\'+(window.__DV[f]||\'0\');</script>'
+s = re.sub(r'<script id="dv108">.*?</script>', lambda m: blk, s, flags=re.S) if 'id="dv108"' in s else s.replace('<script type="importmap">', blk + '\n<script type="importmap">', 1)
+open(p, 'w', encoding='utf-8').write(s); print(len(dv), 'archivos con huella')

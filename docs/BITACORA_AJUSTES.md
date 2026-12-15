@@ -1076,3 +1076,13 @@ Corrección: se elimina ese reflejo y se usan sondas de reflexión por zona (cub
 - Pozo: su cara oeste sube hasta su techo (ya no la tapa el cierre oeste).
 - Cielo de la escalera: la tapa plana de la caja (7,25 m) se ve solo en modo 2º nivel (ahí se oculta el techo de la trastienda); desde abajo se ve el techo real con su estructura.
 - Publicada como versión 133 del artefacto. Respaldos fuera del repo: index_v102_antes_v103.html, n2_v2_antes_v103.json, build_n2_v2_antes_v103.py.
+
+## v104–v120 (2026-12-10 → 2026-12-15) · copia de trabajo tras la auditoría
+Trabajo hecho sobre una copia; v103 (raíz del repo) sigue siendo la aprobada. Carpeta `/v120/`. Resumen técnico en `docs/CONTEXTO_INGENIERIA.md`.
+- v104: etapa 0 + purga por lista (borró de más). v105: purga por regla, solo material invisible (386). v106: retirados letrero azul, cartel $9.990 con postes y CARBÓN alto (pedido del dueño). v107: armado en orden solo en Pages. v108: versionado por contenido y espera de `__trasKit.ok`.
+- v109–v112 (aprobadas): luz horneada de la bodega (piso, muros, racks, techo); v110 caras duplicadas en el vestíbulo fuera del horneado; v111 reflejo del piso recuperado clonando el material vigente.
+- v113 (aprobada): KTX2 UASTC en interior del techo, kit de trastienda, piso t39, panel, cielo c34 y lightmaps. FPS sin cambio (±5 ms).
+- v114 (aprobada): three r186.1.
+- v115–v116: luz horneada en trastienda, recepción y sala (K 10,5 trastienda; lightmaps solo KTX2).
+- v117: 1ª persona en sala y patio. v118–v119: cielo deck uniforme (tramo del 2º nivel intacto).
+- v120 (prueba, no aprobada): botón «Luz horneada SÍ/NO»; el dueño decidió retirar el horneado por tonos distintos entre zonas. Sin horneado vs v103 en 8 vistas: gris medio +1 a +8, 0,1–3,9 % de píxeles distintos. FPS sin medir.

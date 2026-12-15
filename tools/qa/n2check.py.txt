@@ -1,0 +1,13 @@
+import asyncio, json, sys, time
+sys.path.insert(0,'/home/claude/work/tools')
+from harness import open_page
+async def main(root, port):
+    p,b,pg,logs,fails,tr = await open_page(root, port)
+    t1=time.time()
+    while time.time()-t1<150:
+        if await pg.evaluate("() => !!(window.__n2 && (__n2.ok||__n2.err))"): break
+        await asyncio.sleep(2)
+    r = await pg.evaluate("() => { let n=0; __scene.traverse(o=>{ if(/^n2v2_(bandeja|soporte|cables)_tablero/.test(o.name)) n++; }); return {bandeja:n, avisos:(__n2.avisos||[]).slice(0,8), kit_ok:__trasKit.ok, err:__n2.err}; }")
+    print(json.dumps(r, ensure_ascii=False), 'fallos', fails)
+    await b.close(); await p.stop()
+asyncio.run(main(sys.argv[1], int(sys.argv[2])))
